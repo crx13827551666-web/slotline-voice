@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
-import { isDate } from './calendar.js';
+import { addDays, isDate, WEEKDAYS } from './calendar.js';
 import { CodeGuard } from './dialogue.js';
 import { Ledger } from './ledger.js';
 import { CALL_LIMITS, NOT_REGISTERED, Tickets, connectTwiml, isSignedByTwilio, runCall, sayTwiml } from './twilio.js';
@@ -33,8 +33,9 @@ const PAGE_POLICY = [
  * Twilio requests and health checks, and everything else is 404. The desk moves to the separate
  * `desk` server, which the caller may start on another loopback port or not at all.
  */
-export function createApp({ publicHost, authToken, ledger = new Ledger(), limits = CALL_LIMITS } = {}) {
+export function createApp({ publicHost, authToken, ledger = new Ledger(), limits = CALL_LIMITS, judging = false } = {}) {
   const live = Boolean(publicHost && authToken);
+  if (judging && (!live || ledger.persistent)) throw new Error('Judging requires a signed line without persistent storage.');
   const sessions = new Map();
   const watchers = new Set();
   const tickets = new Tickets();
@@ -56,7 +57,7 @@ export function createApp({ publicHost, authToken, ledger = new Ledger(), limits
   ledger.onChange = broadcast;
 
   const server = listenWith(lineRoute);
-  const desk = live ? listenWith(deskRoute) : null;
+  const desk = live && !judging ? listenWith(deskRoute) : null;
 
   /* The line: everything Twilio or a health checker may reach. */
 
@@ -86,9 +87,12 @@ export function createApp({ publicHost, authToken, ledger = new Ledger(), limits
 
     const [callSid, caller] = [params.get('CallSid'), params.get('From')];
     let answer;
-    if (!callSid || !ledger.hasCaller(caller)) answer = sayTwiml(NOT_REGISTERED);
+    if (!callSid || (!judging && !ledger.hasCaller(caller))) answer = sayTwiml(NOT_REGISTERED);
     else if (relay.clients.size >= MAX_CALLS) answer = sayTwiml('All lines are busy. Please call again in a few minutes.');
-    else answer = connectTwiml(publicHost, tickets.issue({ callSid, caller }));
+    else {
+      const context = judging ? practiceAppointment() : { caller, ledger, guard: liveGuard };
+      answer = connectTwiml(publicHost, tickets.issue({ callSid, context }));
+    }
     res.writeHead(200, { 'content-type': 'text/xml; charset=utf-8', 'cache-control': 'no-store' });
     res.end(answer);
   }
@@ -108,11 +112,8 @@ export function createApp({ publicHost, authToken, ledger = new Ledger(), limits
 
     relay.handleUpgrade(req, socket, head, (call) => {
       runCall(call, {
-        ledger,
         limits,
-        identify: live ? (setup) => identifyLive(call, setup) : identifyTyped,
-        // Typed tests get a fresh guard per call, so testing wrong codes never locks the tester out.
-        guard: live ? liveGuard : new CodeGuard(),
+        identify: live ? (setup) => identifyLive(call, setup) : (setup) => identifyTyped(setup, ledger),
         onUpdate: (view) => {
           sessions.set(call, view);
           broadcast();
@@ -125,14 +126,14 @@ export function createApp({ publicHost, authToken, ledger = new Ledger(), limits
     });
   });
 
-  /** The number comes from the signed /twiml request. The one in the setup message is never used. */
+  /** Only the signed webhook selects the caller and appointment book. */
   function identifyLive(call, setup) {
     const ticket = setup.customParameters?.ticket;
-    const caller = tickets.callerFor(ticket, setup.callSid);
-    if (!caller) return null;
+    const context = tickets.contextFor(ticket, setup.callSid);
+    if (!context) return null;
     ticketSockets.get(ticket)?.terminate();
     ticketSockets.set(ticket, call);
-    return caller;
+    return context;
   }
 
   /* The desk: this computer only. */
@@ -218,7 +219,25 @@ function isLocal({ headers, socket }) {
 const isOwnPage = (req) => isLocal(req) && req.headers.origin === `http://${req.headers.host}`;
 
 /** Typed tests come from the desk on this computer, which may say who is calling. */
-const identifyTyped = (setup) => (typeof setup.from === 'string' && setup.from ? setup.from : null);
+function identifyTyped(setup, ledger) {
+  if (typeof setup.from !== 'string' || !setup.from) return null;
+  return { caller: setup.from, ledger, guard: new CodeGuard() };
+}
+
+function practiceAppointment() {
+  const caller = '+12025550142';
+  // Keep "tomorrow" fixed across a reconnect at midnight.
+  const now = new Date();
+  const ledger = new Ledger({ now: () => now, makeCode: () => 'K7315' });
+  ledger.saveSettings({
+    name: 'Slotline practice', timeZone: 'UTC', openDays: WEEKDAYS,
+    opens: '14:00', closes: '18:00', slotMinutes: 60, horizonDays: 7,
+  });
+  const tomorrow = addDays(ledger.today(), 1);
+  ledger.create({ name: 'Sample rider', service: 'Tune-up', phone: caller, start: `${tomorrow}T14:00` });
+  ledger.setClosed(`${tomorrow}T15:00`, true);
+  return { caller, ledger, guard: new CodeGuard() };
+}
 
 const pathOf = (req) => req.url.split('?')[0];
 

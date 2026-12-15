@@ -285,6 +285,44 @@ test('an unregistered phone number is turned away before a relay is opened', asy
   }
 });
 
+test('judging line isolates bookings per signed call and retains confirmed moves on reconnect', async (t) => {
+  const app = await start(t, { ...LIVE, judging: true, ledger: undefined });
+  assert.equal((await http(app, 'GET', '/api/state')).status, 404);
+  assert.equal((await http(app, 'POST', '/twiml', { body: 'CallSid=CA1' })).status, 403);
+  const invite = async (callSid) => {
+    const reply = await ring(app, { callSid, from: OTHER_CALLER });
+    assert.match(reply.text, /ConversationRelay/);
+    return { callSid, customParameters: { ticket: ticketIn(reply.text) } };
+  };
+  const first = await invite('CA1');
+  assert.equal(app.desk, null);
+  const second = await invite('CA2');
+  const invalid = await connect(app, { headers: RELAY_HEADERS, setup: { ...first, callSid: 'CA2' } });
+  assert.equal((await invalid.closed).code, 1008);
+  const open = (setup) => dial(app, { headers: RELAY_HEADERS, setup });
+  const a = await open(first);
+  const b = await open(second);
+  assert.match(a.greeting.token, /practice/i);
+  for (const digit of '7315') a.send({ type: 'dtmf', digit });
+  assert.match((await a.next()).token, /booked for .* at 2 PM/);
+  assert.match(await a.say('Tomorrow at 3 PM'), /4 PM or 5 PM/);
+  await a.say('4 PM');
+  a.send({ type: 'interrupt' });
+  assert.match(await a.say('Yes'), /You cut in/);
+  assert.match(await a.say('Actually, make it 5 PM'), /5 PM/);
+  assert.match(await a.say('Yes'), /moved from .* at 2 PM to .* at 5 PM/);
+  assert.match(await b.say('K7315, tomorrow at 4 PM'), /4 PM/);
+  const interrupted = await open({ ...second, connectionType: 'reconnect' });
+  assert.match(await interrupted.say('Yes'), /booking code/);
+  assert.match(await interrupted.say('K7315'), /booked for .* at 2 PM/);
+  for (let attempt = 0; attempt < 5; attempt++) await interrupted.say('K1000');
+  const blocked = await open({ ...second, connectionType: 'reconnect' });
+  assert.match(await blocked.say('K7315'), /can't look up any more codes/);
+  const again = await open({ ...first, connectionType: 'reconnect' });
+  assert.match(await again.say('K7315'), /booked for .* at 5 PM/);
+  assert.deepEqual(app.ledger.snapshot().bookings, []);
+});
+
 test('the live line exposes no desk, test or data route', async (t) => {
   const app = await start(t, LIVE);
   const before = app.ledger.snapshot();

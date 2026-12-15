@@ -35,7 +35,7 @@ export const sayTwiml = (sentence) => twiml(`  <Say language="en-US">${sentence}
 
 /**
  * The relay's signature covers only its URL, which is the same for every call. A ticket ties each
- * WebSocket to one signed /twiml request, so the caller's number always comes from that request.
+ * WebSocket to one signed /twiml request, including its choice of appointment book.
  */
 export class Tickets {
   #issued = new Map();
@@ -45,26 +45,26 @@ export class Tickets {
     this.#now = now;
   }
 
-  issue({ callSid, caller }) {
+  issue({ callSid, context }) {
     for (const [ticket, entry] of this.#issued) if (entry.expires <= this.#now()) this.#issued.delete(ticket);
     const ticket = randomBytes(24).toString('hex');
-    this.#issued.set(ticket, { callSid, caller, expires: this.#now() + CALL_LIMITS.callMs });
+    this.#issued.set(ticket, { callSid, context, expires: this.#now() + CALL_LIMITS.callMs });
     return ticket;
   }
 
   /** Stays valid for the same call until it expires, because a dropped WebSocket may reconnect. */
-  callerFor(ticket, callSid) {
+  contextFor(ticket, callSid) {
     const entry = this.#issued.get(ticket);
-    return entry && entry.callSid === callSid && entry.expires > this.#now() ? entry.caller : null;
+    return entry && entry.callSid === callSid && entry.expires > this.#now() ? entry.context : null;
   }
 }
 
 /**
  * Runs one ConversationRelay session. Typed tests and real calls both come through here.
- * `identify` turns the setup message into the trusted caller number, or null to refuse.
+ * `identify` resolves the caller, ledger and code guard, or returns null to refuse.
  * Only documented message types are sent, because Twilio rejects unknown ones.
  */
-export function runCall(socket, { ledger, identify, guard, onUpdate, onEnd, limits = CALL_LIMITS }) {
+export function runCall(socket, { identify, onUpdate, onEnd, limits = CALL_LIMITS }) {
   let dialogue = null;
   let sessionId = '';
   let received = 0;
@@ -84,8 +84,9 @@ export function runCall(socket, { ledger, identify, guard, onUpdate, onEnd, limi
   function handle(message) {
     if (!dialogue) {
       if (message.type !== 'setup') return socket.close(1008, 'Expected a setup message first');
-      const caller = identify(message);
-      if (!caller) return socket.close(1008, 'Unknown call');
+      const context = identify(message);
+      if (!context) return socket.close(1008, 'Unknown call');
+      const { caller, ledger, guard } = context;
       if (!ledger.hasCaller(caller)) {
         say(NOT_REGISTERED);
         return socket.close(1000, 'Caller not registered');

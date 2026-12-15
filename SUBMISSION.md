@@ -19,4 +19,14 @@ Bookings can be kept in a file outside the project. Each change is saved to disk
 - A call on an approved Twilio test project, using the checklist in `README.md`, including a real interruption and reconnect.
 - A recording of that call.
 
+## Try the judging line
+
+These steps require the separate practice number. The signed protocol test used two concurrent calls and a reconnect. A live number has not been connected yet.
+
+1. Listen for "Slotline practice." Enter **7315** on the keypad. Your fictional appointment is tomorrow at 2 PM UTC.
+2. Say "Tomorrow at three PM." That time is closed. Listen for four and five.
+3. Choose four. Interrupt the readback with "Actually, make it five PM."
+4. Wait until the line finishes reading back the new time. Say "Yes." Listen for the move from two to five.
+5. Start a new call. Enter the same code and check that the new appointment starts at two. No other caller can move your booking.
+
 Codex and Claude Code assisted with implementation, testing, and documentation.

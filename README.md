@@ -68,7 +68,7 @@ Each booking gets a code such as K4207. The customer needs that code and the pho
 
 | Variable | Meaning |
 | --- | --- |
-| `SLOTLINE_DATA_DIR` | Absolute path for `slotline.json`, outside this project. Required in live mode |
+| `SLOTLINE_DATA_DIR` | Absolute path for `slotline.json`, outside this project. Required on the business line. Forbidden on the judging line |
 | `PUBLIC_HOST` | Public hostname, such as `line.example.com`. Turns on live mode together with the token |
 | `TWILIO_AUTH_TOKEN` | Used only to check Twilio's signatures |
 | `SLOTLINE_DESK_PORT` | Live mode only. Opens the desk on this extra port, on this computer only |
@@ -84,12 +84,22 @@ Port 8650 then answers only these routes; everything else is 404, including the 
 | `GET /healthz` | Anyone. 200 while the process is running |
 | `GET /readyz` | Anyone. 200 when bookings can be saved, otherwise 503 |
 
-- A caller is connected only if their number has an upcoming booking. The number comes from the signed webhook, not from the WebSocket.
+- The business line connects a caller only if the number from the signed webhook has an upcoming booking.
 - Someone else's code gets the same answer as a code that does not exist.
-- Five wrong codes in an hour block that number until the hour ends. The count resets if the server restarts.
+- On the business line, five wrong codes in an hour block that number until the hour ends. The count resets if the server restarts.
 - Calls end after 15 minutes, or after 5 minutes without activity. At most 20 run at once.
 
 **Caller ID can be forged.** The number check and the code together suit moving an appointment. Do not use them to protect sensitive information.
+
+### Run an isolated judging line
+
+Use a separate test number with ConversationRelay enabled. Each signed call gets its own fictional appointment in memory. The service does not copy the caller's number into this appointment. A reconnect with the same call ticket keeps confirmed changes. A new call starts fresh.
+
+1. Leave `SLOTLINE_DATA_DIR` and `SLOTLINE_DESK_PORT` unset. This process has no staff desk.
+2. Supply `TWILIO_AUTH_TOKEN` through the service's secret manager. Set `PUBLIC_HOST` to the test hostname.
+3. Start `node server.js --judging`. Route HTTPS and secure WebSockets to the loopback listener on port 8650. Keep the endpoint stable.
+4. Set the incoming voice webhook on the test number to POST to `https://<test-host>/twiml`. Check that `/readyz` returns HTTP 200 and `/api/state` returns 404.
+5. Run the [judge's call](SUBMISSION.md#try-the-judging-line) before sharing the number. A connected phone call may incur charges.
 
 ### Connect a test number
 
