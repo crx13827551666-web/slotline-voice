@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotline desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/desk.css">
+<script type="module" src="/web/desk.js"></script>
+</head>
+<body>
+<header class="bar">
+  <p class="wordmark">Slotline</p>
+  <p class="business" id="business"></p>
+  <nav aria-label="Sections">
+    <button type="button" data-view="schedule" aria-current="page">Schedule</button>
+    <button type="button" data-view="bookings">Bookings</button>
+    <button type="button" data-view="call">Test a call</button>
+    <button type="button" data-view="settings">Settings</button>
+  </nav>
+</header>
+<p class="notice" id="notice" role="status">Connecting to the server.</p>
+
+<main>
+  <section id="schedule" aria-labelledby="week-title">
+    <div class="heading">
+      <h1 id="week-title">Schedule</h1>
+      <div class="pager">
+        <button type="button" class="quiet" id="earlier" aria-label="Previous week">&larr;</button>
+        <button type="button" class="quiet" id="this-week">This week</button>
+        <button type="button" class="quiet" id="later" aria-label="Next week">&rarr;</button>
+      </div>
+      <button type="button" class="primary" id="new-booking">New booking</button>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <p><strong>The book is empty.</strong> Choose an open time below to add the first booking.</p>
+      <button type="button" class="quiet" id="sample">Add sample bookings</button>
+    </div>
+    <div class="week" id="week"></div>
+    <h2>Recent changes</h2>
+    <ol class="log" data-log="8"></ol>
+  </section>
+
+  <section id="bookings" aria-labelledby="bookings-title" hidden>
+    <div class="heading">
+      <h1 id="bookings-title">Bookings</h1>
+      <input type="search" id="search" placeholder="Name, phone, service or code" aria-label="Search bookings">
+      <select id="filter" aria-label="Show">
+        <option value="upcoming">Upcoming</option>
+        <option value="past">Past</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="all">All</option>
+      </select>
+    </div>
+    <ul class="bookings" id="booking-list"></ul>
+  </section>
+
+  <section id="call" aria-label="Test a call" hidden>
+    <div class="line">
+      <div class="line-top">
+        <h1>Test a call</h1>
+        <span class="timer" id="timer">0:00</span>
+      </div>
+      <p class="line-note">You type what the caller says. It travels over the same WebSocket messages and rules as a Twilio call, but there is no audio, speech recognition or phone call.</p>
+      <div class="dial">
+        <label for="caller">Calling from</label>
+        <select id="caller"></select>
+        <button type="button" class="line-button" id="line">Start call</button>
+        <button type="button" class="line-quiet" id="reconnect" hidden>Reconnect</button>
+      </div>
+      <canvas id="meter" role="img" aria-label="Who is talking, drawn from the text and not from audio"></canvas>
+      <p class="status"><b id="status">Line closed</b><span id="step"></span></p>
+      <ol class="transcript" id="transcript" aria-live="polite" tabindex="0" aria-label="Transcript">
+        <li>Choose who is calling, then start the call.</li>
+      </ol>
+      <div class="phrases" id="phrases" role="group" aria-label="Suggested caller phrases"></div>
+      <form class="say" id="say">
+        <input id="words" autocomplete="off" maxlength="300" aria-label="Caller says (typed)" placeholder="Type what the caller says" disabled>
+        <button type="submit" id="send" disabled>Say it</button>
+      </form>
+    </div>
+    <div class="result">
+      <h2 id="result-title">Booking on this call</h2>
+      <dl class="change">
+        <div><dt>Before</dt><dd id="before">No change yet</dd></div>
+        <div><dt>Now</dt><dd id="now">No booking</dd></div>
+      </dl>
+      <p class="proposal" id="proposal" role="status">No change is waiting for confirmation.</p>
+      <h2>Recent changes</h2>
+      <ol class="log" data-log="6"></ol>
+    </div>
+  </section>
+
+  <section id="settings" aria-labelledby="settings-title" hidden>
+    <h1 id="settings-title">Settings</h1>
+    <form class="fields" id="settings-form">
+      <label class="wide">Business name <small>Callers hear this first</small><input name="name" maxlength="80" required></label>
+      <label class="wide">Time zone<input name="timeZone" list="zones" required></label>
+      <datalist id="zones"></datalist>
+      <fieldset class="wide">
+        <legend>Open days</legend>
+        <div class="days" id="open-days"></div>
+      </fieldset>
+      <label>Opens<input type="time" name="opens" required></label>
+      <label>Closes<input type="time" name="closes" required></label>
+      <label>Appointment length
+        <select name="slotMinutes">
+          <option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option>
+          <option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option>
+          <option value="120">2 hours</option>
+        </select>
+      </label>
+      <label>Bookable days ahead<input type="number" name="horizonDays" min="1" max="180" required></label>
+      <p class="wide hint">Changes apply to new and moved bookings. Existing bookings keep their time and length until they are moved.</p>
+      <p class="wide error" id="settings-error" role="alert"></p>
+      <div class="wide actions"><button type="submit" class="primary">Save settings</button></div>
+    </form>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form class="fields" id="editor-form">
+    <h2 class="wide" id="editor-title">New booking</h2>
+    <p class="wide code-note" id="code-note" hidden></p>
+    <label class="wide">Customer name<input name="name" maxlength="80" autocomplete="off" required></label>
+    <label class="wide">Phone <small>With country code. Only this number can change the booking by phone.</small>
+      <input name="phone" type="tel" autocomplete="off" placeholder="+1 202 555 0142" required></label>
+    <label class="wide">Service<input name="service" maxlength="80" autocomplete="off" required></label>
+    <label>Date<input name="date" type="date" required></label>
+    <label>Time<select name="time" required></select></label>
+    <p class="wide error" id="editor-error" role="alert"></p>
+    <div class="wide actions">
+      <button type="submit" class="primary" id="editor-save">Save booking</button>
+      <button type="button" class="quiet" id="editor-close">Close</button>
+      <button type="button" class="danger" id="editor-other"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <p class="error" id="ask-error" role="alert"></p>
+  <div class="actions">
+    <button type="button" class="primary" id="ask-yes"></button>
+    <button type="button" class="quiet" id="ask-no">Go back</button>
+  </div>
+</dialog>
+</body>
+</html>
