@@ -7,6 +7,7 @@
 
 import { WEEKDAY_NAMES, dateOf, dayName, slotName, timeName, timeOf, weekdayOf } from './calendar.js';
 import { clockTime, findTimes, isNegative, normalize, readAnswer, readCode } from './language.js';
+import { preferredOffer } from './preference.js';
 
 const CANCEL = /\bcancel\b/;
 const CANCEL_BOOKING = /\bcancel\b.*\b(?:booking|appointment)\b/;
@@ -78,6 +79,7 @@ export class Dialogue {
     return {
       state: this.#state,
       code: this.#code,
+      ...(this.#state === 'offer' && { offers: this.#offers.slice(0, MAX_SPOKEN_OFFERS) }),
       preview: preview && {
         kind: preview.kind,
         toSlot: preview.toSlot,
@@ -229,9 +231,8 @@ export class Dialogue {
       return readAnswer(text, 'move') === 'yes' ? pick(this.#offers[0]) : null;
     }
     if (this.#offers.length !== 2) return null;
-    if (/\b(?:first|earlier)\b/.test(text)) return pick(this.#offers[0]);
-    if (/\b(?:second|later|last)\b/.test(text)) return pick(this.#offers[1]);
-    return null;
+    const index = preferredOffer(text);
+    return index === null ? null : pick(this.#offers[index]);
   }
 
   #dayFor(clock) {

@@ -2,18 +2,29 @@
 
 Slotline is an appointment desk and a rescheduling hotline for one business. Staff manage bookings in the browser. Customers call to move or cancel their own booking, and nothing is saved until they have heard the whole change read back and said a plain yes.
 
-The phone side is built for Twilio ConversationRelay. **It has not yet been run against Twilio.** You can test the same protocol on your computer by typing the caller's words. Replies come from a fixed state machine, not a language model.
+The phone side is built for Twilio ConversationRelay. **It has not yet been run against Twilio.** You can test the same protocol on your computer by typing the caller's words. When exactly two slots are offered, a small local classifier interprets preferences such as “the earliest opening.” A state machine controls the readback and the write. The classifier cannot confirm a change, cancel a booking or contact an external service.
 
 ## Run it
 
-You need Node 24 or later.
+For a two-minute walkthrough, download this repository and open [Slotline-Replay.html](Slotline-Replay.html) locally. Choose **Play** or step through scenes 6 and 7. The first “yes” interrupts the proposal. Only the second “yes” moves the appointment. The walkthrough shows a recorded synthetic run with a fixed date.
+
+For the running server and test suite, use Node.js 24 or later and run `npm ci` in this directory, then `npm test`.
+
+### Try a synthetic call
 
 ```sh
-npm install
+node replay.cjs
+```
+
+The replay creates a temporary loopback listener, signs synthetic calls with a random in-memory key and exits after checking the replies. It uses no account, microphone or phone service. Look for the refusal of an early yes, the confirmed change to 5 PM, and a fresh call starting at 2 PM. The dates follow the day you run the replay.
+
+### Run the desk
+
+```sh
 node server.js
 ```
 
-Open <http://127.0.0.1:8650>. Run the tests with `npm test`.
+Open <http://127.0.0.1:8650>. Run the tests with `node --test test/*.test.js`.
 
 By default bookings live in memory and are lost when the server stops. To keep them, name a folder outside this project:
 
@@ -56,9 +67,12 @@ Each booking gets a code such as K4207. The customer needs that code and the pho
 | `src/store.js` | Memory or atomic file storage |
 | `src/dialogue.js` | State machine for one call, and the limit on wrong codes |
 | `src/language.js` | Fixed rules for codes, dates, times and yes/no answers |
+| `src/preference.js` | Local multinomial naive Bayes model for choosing between two offered slots |
 | `src/twilio.js` | Signatures, TwiML, call tickets and ConversationRelay messages |
 | `src/app.js` | HTTP, WebSocket and event-feed routes |
 | `index.html`, `web/` | The desk |
+
+**Two-slot preferences.** The classifier trains at startup on 13 pairs of synthetic English utterances. It counts words and consecutive word pairs, using add-one smoothing. It abstains on an unknown word, conflicting features or a score below 3:1 odds. A phrase such as “one second” or “last time” prompts clarification. “The second one” and “the last time slot” still select the later option for readback. This is a narrow model with a small vocabulary. It may ask for clarification even when the choice is obvious to a person. Explicit dates and times go through the calendar logic. No caller data is used for training.
 
 **Saving.** Each change is written to a temporary file, synced, then renamed over `slotline.json`. Only then does it become visible. If the write fails, the old state stays and the caller is told nothing changed. A damaged file stops the server from starting and is never overwritten. A lock file keeps two servers off the same folder.
 

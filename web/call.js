@@ -248,7 +248,8 @@ function phrasesFor(session) {
   const code = upcoming().find((entry) => entry.phone === lastCall.from)?.code;
   const own = snapshot.bookings.find((entry) => entry.code === session.code)?.start;
   const free = openSlots.filter((slot) => slot !== own && slot !== session.preview?.toSlot).map(slotName);
-  const move = free.slice(0, 2).map((name) => `Move it to ${name}`);
+  const choices = session.offers?.map(slotName) ?? free;
+  const move = choices.slice(0, 2).map((name) => `Move it to ${name}`);
   if (session.state === 'confirm') {
     if (session.preview.kind === 'cancel') return ['Yes, cancel it', 'No, keep it', 'Maybe'];
     return ['Yes, confirm', free[0] && `Actually, make it ${free[0]}`, 'No, keep the old time', 'Okay, I guess'];
