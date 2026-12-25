@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Slotline · Offline judging replay</title>
+<style>
+:root{color-scheme:light;--ink:#191d3a;--quiet:#525a7d;--coral:#ff7a5c;--mint:#75ecc3;--purple:#454c94;--line:#ced2e1;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:500 16px/1.45 'Avenir Next',system-ui,sans-serif;background:#f2f3f9}
+header{background:var(--ink);color:white}
+.wrap,main{width:min(1152px,92%);margin:auto}
+.wrap,.wordmark,.controls,.times,.line,.rates,.case{display:flex;align-items:center}
+.wrap{justify-content:space-between;min-height:68px;gap:16px}
+.wordmark{font-size:28px;font-weight:850;letter-spacing:-1.3px;gap:11px}
+.wave{display:flex;align-items:center;gap:2.5px}
+.wave i{display:block;width:4px;height:9px;border-radius:4px;background:var(--coral)}
+.wave i:nth-child(2){height:20px}.wave i:nth-child(3){height:32px}.wave i:nth-child(4){height:16px}.wave i:nth-child(5){height:24px;background:var(--mint)}.wave i:nth-child(6){background:var(--mint)}
+.eyebrow,small,.case,.turn span,.outcome span{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.1px}
+.case{color:var(--mint);text-align:right}
+main{padding:26px 0 40px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,3.7vw,51px);font-weight:820;letter-spacing:-.05em;line-height:1.11}
+.intro{margin:9px 0 22px;color:var(--quiet);font-size:16px}
+.player{background:white;border:1px solid var(--line);box-shadow:0 4px 14px #1b205009;border-radius:18px;overflow:hidden}
+.stage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr)}
+[hidden]{display:none!important}
+.scene,aside{padding:30px 34px}
+.scene{min-height:350px}
+.scene .eyebrow{color:var(--purple)}
+h2{font-weight:760;font-size:clamp(25px,2.5vw,33px);line-height:1.2;letter-spacing:-.035em;margin:7px 0 21px}
+.turns{display:grid;gap:15px}
+.turn{display:grid;grid-template-columns:90px 1fr;align-items:start;gap:12px}
+.turn span{padding-top:5px;color:var(--purple)}
+.Caller span,.Keypad span{color:#9b3927}
+.turn p{font-size:17px;line-height:1.49}
+.Caller p,.Keypad p{font-weight:700;font-size:19px}
+.turn strong{display:inline-block;margin-right:4px;vertical-align:middle;font:750 12px/1.7 var(--mono);letter-spacing:.15px;color:#8e3022;background:#ffe6df;border-radius:4px;padding:0 6px}
+aside{background:var(--ink);color:white}
+aside .eyebrow{color:#bcc3e6}
+.times{margin:23px 0 26px;gap:12px}
+.times>div{width:50%;min-width:0}
+.times>div+div{border-left:1px solid #444a78;padding-left:20px}
+small{display:block;color:#c3cae6;letter-spacing:1.3px}
+.times b{display:block;line-height:1.1;font-size:clamp(33px,4.1vw,51px);letter-spacing:-.055em;font-weight:800;white-space:nowrap;margin-top:6px}
+.saved{color:var(--mint)}.proposed{color:#ffd15e}
+.outcome{border-top:1px solid #444a78;padding-top:19px;line-height:1.48;color:#ecedf5}
+.outcome span{display:block;margin-bottom:6px;color:var(--mint)}
+button,select{font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 15px;min-height:42px;font-weight:650}
+button:hover:enabled,select:hover{background:#f0f1fa}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c85d34;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.controls{border-top:1px solid var(--line);gap:10px;padding:17px 26px}
+#play{min-width:110px;background:var(--ink);color:white;border-color:var(--ink)}
+#play:hover{background:#343d74}
+#seek{accent-color:var(--purple);flex:1;min-width:72px;cursor:pointer}
+#progress{font:700 13px var(--mono);color:var(--quiet);white-space:nowrap}
+#speed{font-size:14px;padding-inline:10px}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:17px 0 23px}
+nav button{background:transparent;padding:10px 5px 7px;text-align:left;border:none;border-radius:0;border-top:4px solid #c3c8df;font-size:14px;color:var(--quiet);line-height:1.4}
+nav button span{display:block;font:700 12px var(--mono);color:var(--quiet);margin-bottom:4px}
+nav button[aria-current=step]{border-color:#dc5539;color:var(--ink);background:#e6e9f6}
+details{font-size:15px;border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700}
+details p,footer{font-size:14px;color:var(--quiet);margin-top:11px}
+code{font:500 13px var(--mono);overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 var(--mono);background:white;padding:18px;border-radius:11px}
+footer{margin:0;padding:12px 0 0;border-top:1px solid var(--line)}
+@media(max-width:960px){
+.scene,aside{padding:24px}.turn{grid-template-columns:72px 1fr;gap:9px}.turn p{font-size:16px}.turn span{font-size:11px}
+nav{grid-template-columns:repeat(3,1fr);gap:7px}nav button span{display:inline;margin-right:5px}
+}
+@media(max-width:760px){
+main{padding-top:20px}.wrap{min-height:60px}.wordmark{font-size:24px}.case{font-size:10px;max-width:150px}
+.intro{font-size:14px;margin-bottom:16px}
+.stage{display:flex;flex-direction:column}.scene{min-height:0}
+.scene,aside{padding:19px 20px}
+h2{margin-bottom:16px}.turn{grid-template-columns:1fr;gap:4px}.turns{gap:12px}.turn span{padding-top:0}.turn p{line-height:1.37}
+aside .eyebrow{font-size:11px}.times{margin:12px 0}.times b{margin-top:0;font-size:32px}
+.outcome{padding-top:11px;font-size:14px}.outcome span{display:none}
+.controls{padding:13px 16px;display:grid;grid-template-columns:1fr 1.1fr 1fr auto;gap:8px}
+#seek{grid-area:2/1/3/4;width:100%}#progress{grid-area:2/4;font-size:12px;text-align:center}
+button,#speed{padding:8px 6px;font-size:14px}#play{min-width:0}
+nav button{font-size:13px;padding:6px 2px;overflow-wrap:anywhere}nav button span{display:block;margin:0 0 3px}
+}
+@media print{body,main{background:white;color:black}.player,nav,footer,details summary{display:none}details:not([open])>*,details pre{display:block!important}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="wordmark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Slotline</div>
+<div class="case">Offline replay &nbsp; / &nbsp; Synthetic data</div></div></header>
+<main><h1>Two yeses. One booking change.</h1>
+<p class="intro">Follow a simulated rescheduling call. This page replays local text events. No audio, live phone call or Twilio connection.</p>
+<section class="player" aria-label="Replay controls and booking state">
+<div id="scenes" aria-live="polite" aria-atomic="true"><article class="stage" data-seconds="4" aria-label="Step 1 of 9">
+ <div class="scene"><div class="eyebrow">01 / 09 &nbsp; · &nbsp; Start</div><h2>A 2 PM booking</h2><div class="turns"><div class="turn Slotline"><span>Slotline</span><p>Slotline practice, automated rescheduling line. What&#x27;s your booking code? You can say it, or key in its four digits.</p></div><div class="turn Keypad"><span>Keypad</span><p>7315</p></div><div class="turn Slotline"><span>Slotline</span><p>K7315 is booked for Friday, December 18 at 2 PM. What day and time would you like instead?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>Original</span><div>A fictional customer enters code 7315. The local test accepted the signed request and rejected an unsigned request.</div></div></aside></article>
+<article class="stage" data-seconds="4" aria-label="Step 2 of 9">
+ <div class="scene"><div class="eyebrow">02 / 09 &nbsp; · &nbsp; Conflict</div><h2>3 PM is full</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p>Tomorrow at three PM.</p></div><div class="turn Slotline"><span>Slotline</span><p>Friday, December 18 at 3 PM is full. I have Friday, December 18 at 4 PM or 5 PM. Which would you like?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>Original</span><div>Two alternatives are available. Neither has been selected.</div></div></aside></article>
+<article class="stage" data-seconds="4" aria-label="Step 3 of 9">
+ <div class="scene"><div class="eyebrow">03 / 09 &nbsp; · &nbsp; Decline</div><h2>A refusal leaves both options open</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p>The last one won’t work for me.</p></div><div class="turn Slotline"><span>Slotline</span><p>I have Friday, December 18 at 4 PM or 5 PM. Which would you like?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>Original</span><div>The word “last” could suggest 5 PM, but the caller is declining that option. Slotline asks again.</div></div></aside></article>
+<article class="stage" data-seconds="5" aria-label="Step 4 of 9">
+ <div class="scene"><div class="eyebrow">04 / 09 &nbsp; · &nbsp; Offer</div><h2>4 PM is proposed</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p>Give me the earliest opening, please.</p></div><div class="turn Slotline"><span>Slotline</span><p>I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 4 PM. Nothing changes until you say yes. Shall I move it?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">4 PM</b></div></div>
+ <div class="outcome"><span>Original</span><div>A local classifier interprets “earliest” as 4 PM. Its only job is to select a suggestion for readback.</div></div></aside></article>
+<article class="stage" data-seconds="5" aria-label="Step 5 of 9">
+ <div class="scene"><div class="eyebrow">05 / 09 &nbsp; · &nbsp; Correction</div><h2>The caller changes their mind</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p><strong>Interrupts</strong> Actually, make it five PM.</p></div><div class="turn Slotline"><span>Slotline</span><p>I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM. Nothing changes until you say yes. Shall I move it?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">5 PM</b></div></div>
+ <div class="outcome"><span>Original</span><div>The caller interrupts. Slotline discards the 4 PM proposal and reads back a new move to 5 PM.</div></div></aside></article>
+<article class="stage" data-seconds="6" aria-label="Step 6 of 9">
+ <div class="scene"><div class="eyebrow">06 / 09 &nbsp; · &nbsp; Early yes</div><h2>The first “yes” comes too soon</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p><strong>Interrupts</strong> Yes.</p></div><div class="turn Slotline"><span>Slotline</span><p>You cut in before I finished, so let me read it again. I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM. Nothing changes until you say yes. Shall I move it?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">5 PM</b></div></div>
+ <div class="outcome"><span>Original</span><div>The caller spoke before the readback finished. Slotline repeats the change and waits for a fresh answer.</div></div></aside></article>
+<article class="stage" data-seconds="4" aria-label="Step 7 of 9">
+ <div class="scene"><div class="eyebrow">07 / 09 &nbsp; · &nbsp; Confirmation</div><h2>Now the booking changes</h2><div class="turns"><div class="turn Caller"><span>Caller</span><p>Yes.</p></div><div class="turn Slotline"><span>Slotline</span><p>Done. K7315 moved from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM.</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">5 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>Confirmed</span><div>The caller says “yes” after the full readback. This is the only point at which the booking changes.</div></div></aside></article>
+<article class="stage" data-seconds="5" aria-label="Step 8 of 9">
+ <div class="scene"><div class="eyebrow">08 / 09 &nbsp; · &nbsp; Reconnect</div><h2>The same call keeps 5 PM</h2><div class="turns"><div class="turn Slotline"><span>Slotline</span><p>You&#x27;re back on the line. Anything you had not confirmed was dropped. What&#x27;s your booking code? You can say it, or key in its four digits.</p></div><div class="turn Keypad"><span>Keypad</span><p>7315</p></div><div class="turn Slotline"><span>Slotline</span><p>K7315 is booked for Friday, December 18 at 5 PM. What day and time would you like instead?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">5 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>Reconnected</span><div>After reconnecting with the same test ticket, the caller reenters 7315. Slotline reads back the saved 5 PM booking.</div></div></aside></article>
+<article class="stage" data-seconds="5" aria-label="Step 9 of 9">
+ <div class="scene"><div class="eyebrow">09 / 09 &nbsp; · &nbsp; Fresh call</div><h2>A separate call starts at 2 PM</h2><div class="turns"><div class="turn Slotline"><span>Slotline</span><p>Slotline practice, automated rescheduling line. What&#x27;s your booking code? You can say it, or key in its four digits.</p></div><div class="turn Keypad"><span>Keypad</span><p>7315</p></div><div class="turn Slotline"><span>Slotline</span><p>K7315 is booked for Friday, December 18 at 2 PM. What day and time would you like instead?</p></div></div></div>
+ <aside><div class="eyebrow">Booking K7315 &nbsp; · &nbsp; UTC</div>
+ <div class="times"><div><small>Booked</small><b class="saved">2 PM</b></div><div><small>Proposed</small><b class="proposed">None</b></div></div>
+ <div class="outcome"><span>New ticket</span><div>A new ticket gets a separate practice booking, even with the same code. The earlier call’s change stays isolated.</div></div></aside></article></div>
+<div class="controls" id="toolbar" hidden>
+<button id="back" aria-label="Previous step">Back</button><button id="play">Play</button><button id="next">Next</button>
+<input id="seek" type="range" min="1" max="9" value="1" aria-label="Replay step">
+<output id="progress" for="seek">1 / 9</output>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div></section>
+<nav aria-label="Jump to a replay step" id="chapters" hidden><button data-index="0" aria-label="Step 1 · Start" aria-controls="scenes"><span>01</span> Start</button><button data-index="1" aria-label="Step 2 · Conflict" aria-controls="scenes"><span>02</span> Conflict</button><button data-index="2" aria-label="Step 3 · Decline" aria-controls="scenes"><span>03</span> Decline</button><button data-index="3" aria-label="Step 4 · Offer" aria-controls="scenes"><span>04</span> Offer</button><button data-index="4" aria-label="Step 5 · Correction" aria-controls="scenes"><span>05</span> Correction</button><button data-index="5" aria-label="Step 6 · Early yes" aria-controls="scenes"><span>06</span> Early yes</button><button data-index="6" aria-label="Step 7 · Confirmation" aria-controls="scenes"><span>07</span> Confirmation</button><button data-index="7" aria-label="Step 8 · Reconnect" aria-controls="scenes"><span>08</span> Reconnect</button><button data-index="8" aria-label="Step 9 · Fresh call" aria-controls="scenes"><span>09</span> Fresh call</button></nav>
+<details><summary>View the complete local test log</summary>
+<p>This capture includes all signed-request checks and the original text of each turn. The pacing is illustrative. In the source package, run <code>node replay.cjs</code> from the Slotline folder with Node.js 24 or later to repeat the test. Dates follow the day of the run.</p>
+<pre id="trace">Slotline | Offline judging replay | Synthetic data | Times in UTC
+Local HTTP and WebSocket only. No audio, speech recognition, phone call or Twilio connection.
+Each reply shows the full text packet. [interrupt] marks a simulated interruption.
+
+PASS      Unsigned webhook rejected (403). Signed webhook issued a call ticket (200).
+
+1. Change a booking
+Slotline  Slotline practice, automated rescheduling line. What&#x27;s your booking code? You can say it, or key in its four digits.
+Keypad    7315
+Slotline  K7315 is booked for Friday, December 18 at 2 PM. What day and time would you like instead?
+Caller    Tomorrow at three PM.
+Slotline  Friday, December 18 at 3 PM is full. I have Friday, December 18 at 4 PM or 5 PM. Which would you like?
+PASS      3 PM is closed. Both alternatives are available.
+Caller    The last one won’t work for me.
+Slotline  I have Friday, December 18 at 4 PM or 5 PM. Which would you like?
+Caller    Give me the earliest opening, please.
+Slotline  I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 4 PM. Nothing changes until you say yes. Shall I move it?
+PASS      A rejected option did not create a proposal. Earliest selected 4 PM for readback.
+Caller    [interrupt] Actually, make it five PM.
+Slotline  I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM. Nothing changes until you say yes. Shall I move it?
+Caller    [interrupt] Yes.
+Slotline  You cut in before I finished, so let me read it again. I&#x27;ll move K7315 from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM. Nothing changes until you say yes. Shall I move it?
+PASS      The early yes triggered another readback. The proposal now says 2 PM to 5 PM.
+Caller    Yes.
+Slotline  Done. K7315 moved from Friday, December 18 at 2 PM to Friday, December 18 at 5 PM.
+
+2. Reconnect with the same ticket
+Slotline  You&#x27;re back on the line. Anything you had not confirmed was dropped. What&#x27;s your booking code? You can say it, or key in its four digits.
+Keypad    7315
+Slotline  K7315 is booked for Friday, December 18 at 5 PM. What day and time would you like instead?
+PASS      The confirmed change survived reconnection.
+
+3. Start a separate call with the same keypad code
+Slotline  Slotline practice, automated rescheduling line. What&#x27;s your booking code? You can say it, or key in its four digits.
+Keypad    7315
+Slotline  K7315 is booked for Friday, December 18 at 2 PM. What day and time would you like instead?
+PASS      A separate call starts with its own 2 PM booking.
+
+PASS      Offline replay complete. Local listener closed.
+</pre>
+<p>Capture SHA-256 &nbsp; <code>e28f4e95c41c9b2cef85d779d437e23ca21f80ddb74baf2de84fc51add649434</code></p></details>
+<footer>All appointment times are UTC. The booked time stays unchanged until a clear answer follows the full readback.</footer>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const scenes = [...document.querySelectorAll('article.stage')];
+  const chapters = [...document.querySelectorAll('#chapters button')];
+  const play = byId('play'), seek = byId('seek'), speed = byId('speed');
+  let index = 0, active = false, timer;
+  const last = scenes.length - 1;
+  function render() {
+    clearTimeout(timer);
+    scenes.forEach((scene,i) => {
+      scene.hidden = i !== index;
+      if (i === index) chapters[i].setAttribute('aria-current','step');
+      else chapters[i].removeAttribute('aria-current');
+    });
+    byId('back').disabled = index === 0;
+    byId('next').disabled = index === last;
+    seek.value = index + 1;
+    seek.setAttribute('aria-valuetext', scenes[index].querySelector('h2').textContent);
+    byId('progress').value = (index+1) + ' / ' + scenes.length;
+    play.textContent = active ? 'Pause' : index === last ? 'Replay' : index === 0 ? 'Play' : 'Resume';
+    if (active) timer = setTimeout(() => {
+      if (index < last) index++;
+      else active = false;
+      render();
+    }, 1000 * Number(scenes[index].dataset.seconds) / Number(speed.value));
+  }
+  function go(i) { active = false; index = Math.min(last,Math.max(0,i)); render(); }
+  byId('back').onclick = () => go(index - 1);
+  byId('next').onclick = () => go(index + 1);
+  play.onclick = () => { if (!active && index === last) index=0; active = !active; render(); };
+  speed.onchange = render;
+  seek.oninput = () => go(seek.valueAsNumber-1);
+  chapters.forEach((button,i) => { button.onclick = () => go(i); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && active) go(index); });
+  byId('toolbar').hidden = false;
+  byId('chapters').hidden = false;
+  render();
+})();
+</script></body></html>

@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X1mKygOMpsz7LKvZ40uzzhJz9iZfBd3r+dCgeBFVlzU='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Slotline · Try the booking desk</title>
+<style>
+:root{--ink:#191d3a;--quiet:#505979;--coral:#ff8467;--mint:#75ecc3;--purple:#494f99;--line:#d8dbea;--edge:18px;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:500 16px/1.49 'Avenir Next',system-ui,-apple-system,sans-serif;color:var(--ink);background:#f4f5fa;overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+header{background:var(--ink);color:white}
+header>div,main{width:min(1100px,92%);margin:auto}
+header>div,.brand,.actions,.heading,.composer,.links,.meta,.badge{display:flex;align-items:center}
+header>div,.heading,.meta{justify-content:space-between;gap:12px}
+header>div{height:64px}
+.brand{gap:11px;font-size:27px;font-weight:850;letter-spacing:-1.2px}
+svg{width:38px;height:34px;flex-shrink:0}
+.kicker,.label,small,.tag{font:700 12px/1.42 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.kicker{color:var(--mint)}
+.label,small{color:var(--quiet)}
+main{padding:30px 0 40px}
+h1{font-size:clamp(34px,4.5vw,54px);line-height:1.1;letter-spacing:-.055em;font-weight:830}
+h1 span{color:var(--purple)}
+h2{font-size:19px;letter-spacing:-.45px}
+.lead{color:var(--quiet);margin:8px 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(305px,1fr);gap:20px;align-items:start}
+.panel{border-radius:var(--edge);border:1px solid var(--line);background:white;box-shadow:0 5px 10px #191d3a05;min-width:0}
+.dialogue{padding:24px}
+.heading{margin-bottom:16px}
+.badge{gap:9px}
+.badge:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral)}
+.tag{color:#454c94;background:#eef0fd;padding:5px 10px;border-radius:6px;white-space:nowrap;font-size:11px}
+.speech{background:#f4f5fb;border-radius:12px;padding:18px 20px;border-left:4px solid #777eca}
+#last{font-size:14px;font-weight:650;color:#50577e;margin-bottom:8px}
+#reply{font-size:clamp(17px,1.65vw,20px);font-weight:600;line-height:1.4;letter-spacing:-.3px}
+button,input{font:inherit;color:inherit}
+button,input[type=text]{border:1px solid #bfc5db;background:white;border-radius:10px;min-height:44px}
+button{cursor:pointer;padding:10px 15px;font-size:15px;font-weight:710;line-height:1.28}
+button:hover{background:#f3f4fa;border-color:#858db9}
+button:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8b74e6;outline-offset:3px}
+.manage button{font-size:14px;padding:8px 12px}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover{background:#373d6e}
+button.primary:after{margin-left:12px;content:"→";color:var(--mint);font-weight:800}
+#actions .primary{background:#494f99;border-color:#494f99}
+#actions .primary:hover{background:#33396e}
+.actions{gap:8px;flex-wrap:wrap}
+#actions{margin-top:10px}
+.prompt{margin-top:20px}
+.form{border-top:1px solid var(--line);padding-top:16px;margin-top:19px}
+.composer{gap:8px;margin-top:8px}
+input[type=text]{flex:1;min-width:0;background:#fafbff;padding:8px 12px;font-size:16px}
+input::placeholder{color:#656e8e}
+.timing{display:flex;align-items:center;gap:5px;font-size:14px;padding-top:9px}
+.timing input{width:18px;height:18px;accent-color:var(--purple)}
+[hidden]{display:none!important}
+aside{display:grid;gap:14px;min-width:0}
+.ticket{overflow:hidden;border:none;background:var(--ink);color:white}
+.ticket .label{color:#c1c6df}
+.meta{border-bottom:1px dashed #555b7a;padding:18px 22px;position:relative}
+.meta:before,.meta:after{content:"";position:absolute;bottom:-7px;width:14px;height:14px;border-radius:50%;background:#f4f5fa}
+.meta:before{left:-7px}.meta:after{right:-7px}
+.meta strong{font:700 16px var(--mono);letter-spacing:1px}
+.slots{display:grid;grid-template-columns:1fr 1fr;padding:20px 22px 17px;gap:12px}
+.slots>div+div{border-left:1px solid #505674;padding-left:20px}
+.slots b{display:block;font-size:clamp(26px,2.8vw,36px);line-height:1.25;letter-spacing:-1.4px;margin:6px 0 3px}
+#saved{color:var(--mint)}
+#proposed{color:var(--coral)}
+.slots .long{font-size:23px}
+.slots p{font-size:13px;line-height:1.4;color:#e2e6ff}
+#note{font-size:15px;line-height:1.47;color:#f3f4ff;border-top:1px solid #414765;padding:15px 22px;background:#262b50}
+.manage{padding:16px 19px}
+.manage .actions{margin-top:10px}
+.manage p,.fineprint,summary,.links{font-size:14px;color:var(--quiet)}
+.manage p{margin-top:10px}
+details{margin-top:18px;padding:16px 20px}
+summary{font-weight:700;cursor:pointer;color:var(--ink);font-size:16px}
+ol{padding-left:23px;margin:10px 0 0}
+li{border-top:1px solid var(--line);padding:11px 0}
+li p{padding-top:4px}li small{display:block;padding-top:6px;color:#3e477e}
+footer{margin-top:20px}
+.links{gap:8px 20px;flex-wrap:wrap;margin-top:8px}
+a{color:#3d4786;text-underline-offset:3px}
+noscript{display:block;color:#912d29;margin-bottom:20px}
+@media(max-width:800px){
+main{padding-top:21px}
+.layout{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+aside{display:contents}
+.ticket{order:-1}
+.meta{padding:11px 17px}
+.slots{padding:12px 17px}
+.slots b{font-size:27px;margin:1px 0}
+.slots p{font-size:12px}
+#note{font-size:14px;padding:11px 17px}
+.dialogue{padding:17px}
+.heading{margin-bottom:10px}
+.speech{padding:13px 15px}
+.lead{font-size:15px;margin-bottom:16px}
+.prompt{margin-top:14px}
+header>div{height:55px}.brand{font-size:23px;gap:7px}
+.kicker{font-size:11px;letter-spacing:.7px}
+.manage{padding:15px 17px}
+.form{margin-top:14px;padding-top:13px}
+}
+@media(max-width:440px){
+main,header>div{width:93%}
+h1{font-size:clamp(27px,7.5vw,33px)}
+.kicker{font-size:10px;letter-spacing:.4px}
+.slots>div+div{padding-left:12px}
+.slots .long{font-size:21px}
+.tag{font-size:10px;letter-spacing:.4px}
+button{padding:9px 11px;font-size:14px}
+#actions button.primary{flex-basis:100%}
+#actions button:not(.primary){flex:1}
+.actions{gap:7px}
+h2{font-size:17px}
+#last{font-size:13px;margin-bottom:5px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand"><svg viewBox="0 0 39 34" aria-hidden="true"><g stroke="#ff8467" stroke-width="4" stroke-linecap="round"><path d="M3 14v6M9 8v18M15 3v28M21 10v14"/><path d="M27 6v22M33 14v6" stroke="#75ecc3"/></g></svg>Slotline</div>
+  <span class="kicker">Text test · No calls placed</span>
+</div></header>
+<main>
+  <h1>When does <span>“yes”</span> count?</h1>
+  <p class="lead">Move a fictional bike tune-up. Follow the purple buttons or type your own replies in English.</p>
+  <noscript>Enable JavaScript to use the local booking desk. The video is also linked below.</noscript>
+  <div class="layout">
+    <section class="panel dialogue" aria-label="Practice dialogue">
+      <div class="heading"><h2 class="badge">Booking desk</h2><span id="stage" class="tag">Start</span></div>
+      <div class="speech" aria-live="polite" aria-atomic="true">
+        <p id="last"></p><p id="reply"></p>
+      </div>
+      <div class="prompt"><p class="label">Your turn</p><div id="actions" class="actions"></div></div>
+      <div class="form">
+        <label for="words" class="label">Your own reply</label>
+        <div class="composer"><input id="words" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="180" placeholder="Use fictional details only"><button class="primary" id="send">Send</button></div>
+        <label id="timing" class="timing" hidden><input type="checkbox" id="interrupt">Send during the readback</label>
+      </div>
+    </section>
+    <aside>
+      <section class="ticket panel" aria-label="Appointment" aria-live="polite" aria-atomic="true">
+        <div class="meta"><strong>K7315</strong><span class="label">Bike tune-up · UTC</span></div>
+        <div class="slots">
+          <div><span class="label">Saved</span><b id="saved">—</b><p id="day"></p></div>
+          <div><span class="label">Proposed</span><b id="proposed">—</b><p id="pending"></p></div>
+        </div>
+        <p id="note"></p>
+      </section>
+      <section class="panel manage">
+        <h2>Test another outcome</h2>
+        <div class="actions"><button id="reconnect">Reconnect</button><button id="reset">Start over</button><button id="close" hidden>Close proposed slot</button></div>
+        <p id="effect">Reconnect to drop a pending offer. Start over for a fresh 2 PM booking.</p>
+      </section>
+    </aside>
+  </div>
+  <details class="panel"><summary>Conversation history <span id="count"></span></summary><ol id="history"></ol></details>
+  <footer>
+    <p class="fineprint">This browser runs Slotline’s dialogue and booking logic in memory. Buttons simulate timing. No microphone, voice service or account is used. Reload to clear your session.</p>
+    <nav class="links" aria-label="Other demos">
+      <a href="Slotline-Protocol-Demo.mp4">Watch the local demo · 1:07</a>
+      <a href="Slotline-Protocol-Demo.en.srt" download>English captions</a>
+      <a href="Slotline-Replay.html">Nine-step replay</a>
+      <a href="https://github.com/crx13827551666-web/slotline-voice">Source code</a>
+    </nav>
+  </footer>
+</main>
+<script>(() => {
+  // ../src/calendar.js
+  var WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  var WEEKDAY_NAMES = {
+    mon: "Monday",
+    tue: "Tuesday",
+    wed: "Wednesday",
+    thu: "Thursday",
+    fri: "Friday",
+    sat: "Saturday",
+    sun: "Sunday"
+  };
+  var DAY_NAME = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  var midnight = (date) => /* @__PURE__ */ new Date(`${date}T00:00:00Z`);
+  var pad = (number) => String(number).padStart(2, "0");
+  function isDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = midnight(value);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+  }
+  var isTime = (value) => typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+  var isSlot = (value) => typeof value === "string" && value[10] === "T" && isDate(value.slice(0, 10)) && isTime(value.slice(11));
+  var dateOf = (slot) => slot.slice(0, 10);
+  var timeOf = (slot) => slot.slice(11);
+  function addDays(date, days) {
+    const moved = midnight(date);
+    moved.setUTCDate(moved.getUTCDate() + days);
+    return moved.toISOString().slice(0, 10);
+  }
+  var weekdayOf = (date) => WEEKDAYS[(midnight(date).getUTCDay() + 6) % 7];
+  var minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  var timeFrom = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+  function overlaps(a, b) {
+    if (dateOf(a.start) !== dateOf(b.start)) return false;
+    const [from, other] = [minutesOf(timeOf(a.start)), minutesOf(timeOf(b.start))];
+    return from < other + b.minutes && other < from + a.minutes;
+  }
+  var dayName = (date) => DAY_NAME.format(midnight(date));
+  function timeName(time) {
+    const [hour, minute] = [Number(time.slice(0, 2)), time.slice(3)];
+    return `${hour % 12 || 12}${minute === "00" ? "" : `:${minute}`} ${hour < 12 ? "AM" : "PM"}`;
+  }
+  var slotName = (slot) => `${dayName(dateOf(slot))} at ${timeName(timeOf(slot))}`;
+  function isTimeZone(value) {
+    if (typeof value !== "string" || !value) return false;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function wallClock(instant, timeZone) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).formatToParts(instant);
+    const part = (type) => parts.find((entry) => entry.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+  }
+
+  // ../src/language.js
+  var CODE_DIGITS = 4;
+  var UNITS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  var TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  var NUMBER_WORDS = new Map(Object.entries({
+    ...UNITS,
+    ...TENS,
+    ten: 10,
+    eleven: 11,
+    twelve: 12,
+    thirteen: 13,
+    fourteen: 14,
+    fifteen: 15,
+    sixteen: 16,
+    seventeen: 17,
+    eighteen: 18,
+    nineteen: 19
+  }));
+  var COMPOUND = new RegExp(`\\b(${Object.keys(TENS).join("|")})[ -](one|${Object.keys(UNITS).join("|")}|[1-9])\\b`, "g");
+  var WEEKDAY = "(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?";
+  var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  var MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  var ORDINAL = "(?:st|nd|rd|th)";
+  var SUFFIX = "(?: ?(?:am|pm|oclock))";
+  var DAY_WORDS = `(?:(?:next |this )?${WEEKDAY}|today|tomorrow|${MONTH} \\d{1,2}${ORDINAL}?|(?:the )?\\d{1,2}${ORDINAL})`;
+  var MENTION = new RegExp(
+    "\\b(?:" + [
+      `(?:(?<which>next|this) )?(?<weekday>${WEEKDAY})`,
+      "(?<relative>today|tomorrow)",
+      `(?<month>${MONTH}) (?<date>\\d{1,2})${ORDINAL}?(?!${SUFFIX})(?: (?<year>20\\d{2}))?`,
+      `(?<ordinal>\\d{1,2})${ORDINAL}(?: of (?<ofMonth>${MONTH}))?`,
+      "(?<hour>\\d{1,2})(?: ?(?<minute>\\d{2}))?(?: ?(?<suffix>am|pm|oclock))?"
+    ].join("|") + ")\\b",
+    "g"
+  );
+  var RULED_OUT = new RegExp(
+    `\\b(?:instead of|rather than|not)(?: at| on)?(?: ${DAY_WORDS}){0,2}(?: at)?(?: \\d{1,2}(?: \\d{2})?${SUFFIX}?)?\\b`,
+    "g"
+  );
+  var CORRECTION = /\b(?:no|actually|make|sorry|wait|instead|change|switch|rather)\b/;
+  var NEGATIVE = /\b(?:no|nope|nah|not|dont|never ?mind|keep|leave|stop)\b/;
+  var AFFIRMATIVE = /* @__PURE__ */ new Set(["yes", "yeah", "yep", "confirm", "confirmed", "correct"]);
+  var POLITE = [
+    "please",
+    "thanks",
+    "thank",
+    "you",
+    "i",
+    "it",
+    "that",
+    "thats",
+    "the",
+    "my",
+    "to",
+    "from",
+    "at",
+    "on",
+    "for",
+    "and",
+    "go",
+    "ahead",
+    "do",
+    "booking",
+    "appointment"
+  ];
+  var ALLOWED_WITH_YES = {
+    move: /* @__PURE__ */ new Set([...POLITE, "move", "change", "reschedule", "book"]),
+    cancel: /* @__PURE__ */ new Set([...POLITE, "cancel"])
+  };
+  function normalize(raw) {
+    return raw.toLowerCase().replace(/[’']/g, "").replace(/(?<![a-z])([ap])\.? ?m\b\.?/g, "$1m").replace(COMPOUND, (_, tens, unit) => String(TENS[tens] + (unit === "one" ? 1 : UNITS[unit] ?? Number(unit)))).replace(/[^a-z0-9]+/g, " ").trim().replace(/\b[a-z]+\b/g, (word) => String(NUMBER_WORDS.get(word) ?? word)).replace(/\bat one\b/g, "at 1").replace(/\bone (?=pm|oclock)/g, "1 ").replace(/\b(?:12 )?noon\b/g, "12 pm").replace(/\bhalf past (\d{1,2})\b/g, "$1 30").replace(/\bquarter past (\d{1,2})\b/g, "$1 15").replace(/\bquarter to (\d{1,2})\b/g, (_, hour) => `${hour - 1 || 12} 45`);
+  }
+  function readCode(text2, { bare = false } = {}) {
+    const start = text2.match(/\bk(?:ay)?(?= ?(?:\d|(?:one|zero|oh|o)\b))/);
+    if (start) {
+      let digits = "";
+      let end = start.index + start[0].length;
+      while (digits.length < CODE_DIGITS) {
+        const token = text2.slice(end).match(/^ ?(\d{1,4}|one|zero|oh|o)\b/);
+        if (!token) break;
+        const spoken = /^\d/.test(token[1]) ? token[1] : token[1] === "one" ? "1" : "0";
+        if (digits.length + spoken.length > CODE_DIGITS) break;
+        digits += spoken;
+        end += token[0].length;
+      }
+      if (digits.length < CODE_DIGITS) return { code: null, partial: true, rest: text2 };
+      return { code: `K${digits}`, partial: false, rest: without(text2, start.index, end) };
+    }
+    const alone = bare && text2.match(/(?<!\bat )\b\d{4}\b(?! ?(?:am|pm)\b)/);
+    if (!alone) return { code: null, partial: false, rest: text2 };
+    return { code: `K${alone[0]}`, partial: false, rest: without(text2, alone.index, alone.index + 4) };
+  }
+  var without = (text2, start, end) => `${text2.slice(0, start)} ${text2.slice(end)}`.replace(/ +/g, " ").trim();
+  var isNegative = (text2) => NEGATIVE.test(text2);
+  function findTimes(text2, today) {
+    const cleaned = text2.replace(RULED_OUT, " ");
+    const mentions = scan(cleaned);
+    const days = mentions.filter((mention) => !mention.hour).map(({ start, end, ...said }) => ({ start, end, ...resolveDay(said, today) }));
+    const conflict = days.find((day2) => day2.conflict)?.conflict ?? null;
+    const spoken = mentions.filter((mention) => mention.hour);
+    const plain = (day2) => day2 ? { date: day2.date, loose: day2.loose } : null;
+    const times = spoken.map((time, index) => {
+      const after = days.filter((day2) => day2.start >= time.end);
+      const boundByOn = after.find((day2) => cleaned.slice(time.end, day2.start) === " on ");
+      const before = days.findLast((day2) => day2.end <= time.start);
+      const gap = index > 0 ? cleaned.slice(spoken[index - 1].end, time.start) : "";
+      return {
+        day: plain(boundByOn ?? before ?? after[0]),
+        hour: Number(time.hour),
+        minute: Number(time.minute ?? 0),
+        suffix: time.suffix,
+        corrects: CORRECTION.test(gap)
+      };
+    });
+    return { times, lastDay: plain(days.at(-1)), conflict };
+  }
+  function scan(text2) {
+    const mentions = [];
+    for (const match of text2.matchAll(MENTION)) {
+      const said = Object.fromEntries(Object.entries(match.groups).filter(([, value]) => value !== void 0));
+      const mention = { ...said, start: match.index, end: match.index + match[0].length };
+      const previous = mentions.at(-1);
+      const sameDay = previous && !previous.hour && !mention.hour && Boolean(previous.weekday) !== Boolean(mention.weekday) && /^ (?:the )?$/.test(text2.slice(previous.end, mention.start));
+      if (sameDay) mentions[mentions.length - 1] = { ...previous, ...mention, start: previous.start };
+      else mentions.push(mention);
+    }
+    return mentions;
+  }
+  function resolveDay({ which, weekday, relative, month, date, year, ordinal, ofMonth }, today) {
+    const exact = relative ? addDays(today, relative === "today" ? 0 : 1) : calendarDate(month ?? ofMonth, date ?? ordinal, year, today);
+    if (exact === null) return { conflict: "I can't find that date on the calendar. Which day do you mean?" };
+    if (exact) {
+      const matches = !weekday || weekday.slice(0, 3) === weekdayOf(exact);
+      return matches ? { date: exact, loose: false } : { conflict: `That date is ${dayName(exact)}. Which day do you mean?` };
+    }
+    const wanted = weekday.slice(0, 3);
+    let found = today;
+    if (which === "next") {
+      do
+        found = addDays(found, 1);
+      while (weekdayOf(found) !== "mon");
+    }
+    while (weekdayOf(found) !== wanted) found = addDays(found, 1);
+    return { date: found, loose: which === void 0 };
+  }
+  function calendarDate(month, day2, year, today) {
+    if (!day2) return void 0;
+    const [thisYear, thisMonth] = today.split("-").map(Number);
+    const make = (y, m) => `${y}-${String(m).padStart(2, "0")}-${day2.padStart(2, "0")}`;
+    const number = month && MONTHS.indexOf(month.slice(0, 3)) + 1;
+    let candidates;
+    if (year) candidates = [make(year, number)];
+    else if (month) candidates = [make(thisYear, number), make(thisYear + 1, number)].filter((date) => date >= today);
+    else {
+      candidates = [0, 1, 2].map((ahead) => thisMonth - 1 + ahead).map((index) => make(thisYear + Math.floor(index / 12), index % 12 + 1)).filter((date) => date >= today);
+    }
+    return candidates.find(isDate) ?? null;
+  }
+  function clockTime({ hour, minute, suffix }, { opens, closes }) {
+    if (hour > 23 || minute > 59 || suffix === "am" && hour > 12) return null;
+    let hours = [hour % 12, hour % 12 + 12];
+    if (suffix === "am") hours = [hour % 12];
+    else if (hour > 12 || hour === 0) hours = [hour];
+    else if (suffix === "pm") hours = [hour % 12 + 12];
+    const found = hours.map((candidate) => candidate * 60 + minute).find((at) => at >= minutesOf(opens) && at < minutesOf(closes));
+    return found === void 0 ? null : timeFrom(found);
+  }
+  function readAnswer(raw, kind) {
+    const text2 = normalize(raw);
+    if (isNegative(text2)) return "no";
+    if (raw.includes("?")) return "unclear";
+    const message = readCode(text2).rest;
+    const mentions = scan(message);
+    const dayCount = mentions.filter((mention) => !mention.hour).length;
+    if (dayCount > 1 || mentions.length - dayCount > 1 || /\bfrom\b/.test(message)) return "unclear";
+    const words = message.replace(MENTION, " ").split(" ").filter(Boolean);
+    const plain = words.every((word) => AFFIRMATIVE.has(word) || ALLOWED_WITH_YES[kind].has(word));
+    return plain && words.some((word) => AFFIRMATIVE.has(word)) ? "yes" : "unclear";
+  }
+
+  // ../src/preference.js
+  var examples = [
+    ["i can make the first one", "i can make the second one"],
+    ["ill take the first option thanks", "ill take the second option thanks"],
+    ["the earlier one works for me", "the later one works for me"],
+    ["i prefer the earlier slot", "i prefer the later slot"],
+    ["the earlier time would be good", "the later time would be good"],
+    ["i will take the first slot", "i will take the second slot"],
+    ["give me the earliest appointment", "give me the latest appointment"],
+    ["the earliest one please", "the latest one please"],
+    ["i can only do the soonest opening", "i can only do the last opening"],
+    ["id like the soonest one", "id like the last one"],
+    ["as soon as possible", "as late as possible"],
+    ["as early as you can", "as late as you can"],
+    ["the sooner the better", "the later the better"]
+  ];
+  function features(words) {
+    return [...words, ...words.slice(1).map((word, i) => words[i] + " " + word)];
+  }
+  var counts = /* @__PURE__ */ new Map();
+  for (const pair of examples) {
+    pair.forEach((phrase, label2) => {
+      for (const feature of features(phrase.split(" "))) {
+        const count = counts.get(feature) ?? [1, 1];
+        count[label2]++;
+        counts.set(feature, count);
+      }
+    });
+  }
+  function preferredOffer(text2) {
+    if (/\b(?:one second|last time(?! slot\b))\b/.test(text2)) return null;
+    if (/\b(?:early|late)\b/.test(text2) && !/\bas (?:early|late) as\b/.test(text2)) return null;
+    if (/\byou prefer\b/.test(text2)) return null;
+    const words = text2.trim().split(/\s+/);
+    if (words.some((word) => !counts.has(word))) return null;
+    let score = 0;
+    for (const feature of features(words)) {
+      const count = counts.get(feature);
+      if (!count) continue;
+      const weight = Math.log(count[1] / count[0]);
+      if (score * weight < 0) return null;
+      score += weight;
+    }
+    if (Math.abs(score) < Math.log(3)) return null;
+    return score > 0 ? 1 : 0;
+  }
+
+  // ../src/dialogue.js
+  var CANCEL = /\bcancel\b/;
+  var CANCEL_BOOKING = /\bcancel\b.*\b(?:booking|appointment)\b/;
+  var GOODBYE = /\b(?:bye|goodbye|thanks|thank you|thats all)\b/;
+  var MAX_SPOKEN_OFFERS = 4;
+  var LOCKED = "I can't look up any more codes for this phone number right now. Please contact the business directly.";
+  function listSlots(slots) {
+    const oneDay = slots.every((slot) => dateOf(slot) === dateOf(slots[0]));
+    if (!oneDay) return slots.map(slotName).join(" or ");
+    return `${dayName(dateOf(slots[0]))} at ${slots.map((slot) => timeName(timeOf(slot))).join(" or ")}`;
+  }
+  function orList(words) {
+    return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+  }
+  var CodeGuard = class {
+    #misses = /* @__PURE__ */ new Map();
+    #limit;
+    #windowMs;
+    #now;
+    constructor({ limit = 5, windowMs = 60 * 60 * 1e3, now = Date.now } = {}) {
+      this.#limit = limit;
+      this.#windowMs = windowMs;
+      this.#now = now;
+    }
+    miss(phone) {
+      for (const [key, entry2] of this.#misses) if (this.#expired(entry2)) this.#misses.delete(key);
+      const entry = this.#misses.get(phone) ?? { count: 0, since: this.#now() };
+      this.#misses.set(phone, { ...entry, count: entry.count + 1 });
+    }
+    blocked(phone) {
+      const entry = this.#misses.get(phone);
+      return Boolean(entry) && !this.#expired(entry) && entry.count >= this.#limit;
+    }
+    #expired(entry) {
+      return this.#now() - entry.since >= this.#windowMs;
+    }
+  };
+  var Dialogue = class {
+    #ledger;
+    #caller;
+    #guard;
+    #state = "identify";
+    #code = null;
+    #preview = null;
+    #offers = [];
+    #day = null;
+    #time = null;
+    #earlyRequest = "";
+    #keys = "";
+    /** `caller` is the phone number the server trusts for this call. Only its bookings can be reached. */
+    constructor(ledger, { caller, guard = new CodeGuard() }) {
+      this.#ledger = ledger;
+      this.#caller = caller;
+      this.#guard = guard;
+    }
+    view() {
+      const preview = this.#preview;
+      return {
+        state: this.#state,
+        code: this.#code,
+        ...this.#state === "offer" && { offers: this.#offers.slice(0, MAX_SPOKEN_OFFERS) },
+        preview: preview && {
+          kind: preview.kind,
+          toSlot: preview.toSlot,
+          interrupted: preview.interrupted
+        }
+      };
+    }
+    open({ reconnected = false } = {}) {
+      const ask = "What's your booking code? You can say it, or key in its four digits.";
+      return reconnected ? `You're back on the line. Anything you had not confirmed was dropped. ${ask}` : `${this.#ledger.settings.name}, automated rescheduling line. ${ask}`;
+    }
+    /** The caller talked over us, so they may not have heard the whole readback. */
+    interrupt() {
+      if (this.#preview) this.#preview.interrupted = true;
+    }
+    /** A keypad digit. Keys only enter the code; they never confirm anything. */
+    press(digit) {
+      if (this.#code || !/^\d$/.test(digit)) return null;
+      this.#keys += digit;
+      return this.#keys.length === 4 ? this.hear(`K${this.#keys}`) : null;
+    }
+    hear(raw) {
+      this.#keys = "";
+      const said = normalize(raw);
+      const { code: named, partial, rest } = readCode(said, { bare: !this.#code });
+      let request = rest;
+      if (named && named !== this.#code) {
+        this.#drop("identify");
+        this.#code = null;
+        if (this.#guard.blocked(this.#caller)) return LOCKED;
+        if (!this.#ledger.bookingFor(named, this.#caller)) {
+          this.#guard.miss(this.#caller);
+          return `I can't find booking ${named} for this phone number. Please say the code again.`;
+        }
+        this.#code = named;
+        this.#state = "choose";
+        request = `${this.#earlyRequest} ${rest}`.trim();
+        this.#earlyRequest = "";
+      } else if (!this.#code) {
+        const { times, lastDay } = findTimes(said, this.#ledger.today());
+        if (!partial && (times.length || lastDay || CANCEL.test(said))) this.#earlyRequest = said;
+        return partial ? "I only caught part of that. The booking code is K and four digits." : "I can help with that once I have your booking code. It is K and four digits.";
+      }
+      const booking2 = this.#booking();
+      if (!booking2) {
+        this.#drop("identify");
+        this.#code = null;
+        return "That booking is no longer available on this line. If you have another, please say its booking code.";
+      }
+      if (booking2.status === "cancelled") {
+        this.#drop("done");
+        return `Booking ${booking2.code} is cancelled. This line can't reinstate it.`;
+      }
+      if (booking2.start <= this.#ledger.now()) {
+        this.#drop("done");
+        return `Booking ${booking2.code} was for ${slotName(booking2.start)}, so this line can't change it.`;
+      }
+      return this.#preview ? this.#answerPreview(request, raw) : this.#request(request);
+    }
+    #booking() {
+      return this.#ledger.bookingFor(this.#code, this.#caller);
+    }
+    #answerPreview(text2, raw) {
+      const preview = this.#preview;
+      const current = this.#booking();
+      const pick = this.#pick(text2);
+      const answer = readAnswer(raw, preview.kind);
+      if (preview.kind === "move" && CANCEL_BOOKING.test(text2) && answer !== "no") {
+        return this.#proposeCancel();
+      }
+      const target = preview.kind === "move" ? preview.toSlot : current.start;
+      const matches = !pick || this.#refersTo(pick, target);
+      if (answer === "no" && (matches || this.#refersTo(pick, current.start))) return this.#keep();
+      if (!matches) return this.#choose(pick);
+      if (preview.kind === "move" && CANCEL.test(text2)) {
+        this.#drop("choose");
+        return `Nothing has changed. Should I keep ${current.code} on ${slotName(current.start)}, or cancel the whole booking?`;
+      }
+      if (answer === "yes" && !preview.interrupted) return this.#commit();
+      const reason = answer === "yes" ? "You cut in before I finished, so let me read it again." : "I need a clear yes or no.";
+      return preview.kind === "move" ? this.#proposeMove(preview.toSlot, reason) : this.#proposeCancel(reason);
+    }
+    #request(text2) {
+      const { code, start } = this.#booking();
+      const pick = this.#pick(text2);
+      if (CANCEL.test(text2) && !isNegative(text2)) return this.#proposeCancel();
+      if (isNegative(text2) && (!pick || this.#refersTo(pick, start))) return this.#keep();
+      if (pick) return this.#choose(pick);
+      if (GOODBYE.test(text2)) {
+        return `Thanks for calling. ${code} is booked for ${slotName(start)}. You can hang up now.`;
+      }
+      if (this.#state === "offer") return this.#offerLine();
+      return `${code} is booked for ${slotName(start)}. What day and time would you like instead?`;
+    }
+    /** Reduces an utterance to one thing the caller asked for, or null if no time was said. */
+    #pick(text2) {
+      const { times, lastDay, conflict } = findTimes(text2, this.#ledger.today());
+      if (conflict) return { kind: "conflict", conflict };
+      if (!times.length) return lastDay ? { kind: "day", ...lastDay } : this.#pickByPosition(text2);
+      const { settings } = this.#ledger;
+      const resolved = times.map((time) => {
+        const clock = clockTime(time, settings);
+        return { clock, day: time.day ?? this.#dayFor(clock), corrects: time.corrects };
+      });
+      const asPick = ({ clock, day: day2 }) => ({ kind: "slot", ...day2, clock });
+      const current = this.#booking().start;
+      const others = resolved.filter((time) => !time.day || !this.#refersTo(asPick(time), current));
+      const wanted = others.length ? others : resolved;
+      const last = wanted.at(-1);
+      const distinct = new Set(wanted.map(({ clock, day: day2 }) => `${day2?.date} ${clock}`));
+      if (distinct.size > 1 && !last.corrects) return { kind: "several" };
+      if (last.day && !this.#ledger.isBookable(last.day.date)) return { kind: "day", ...last.day };
+      if (!last.clock) return { kind: "closed" };
+      if (!this.#ledger.startTimes().includes(last.clock)) return { kind: "between" };
+      return last.day ? asPick(last) : { kind: "time", clock: last.clock };
+    }
+    #pickByPosition(text2) {
+      if (this.#state !== "offer") return null;
+      const pick = (slot) => ({ kind: "slot", date: dateOf(slot), loose: false, clock: timeOf(slot) });
+      if (this.#offers.length === 1) {
+        return readAnswer(text2, "move") === "yes" ? pick(this.#offers[0]) : null;
+      }
+      if (this.#offers.length !== 2) return null;
+      const index = preferredOffer(text2);
+      return index === null ? null : pick(this.#offers[index]);
+    }
+    #dayFor(clock) {
+      const offered = this.#offers.filter((slot) => timeOf(slot) === clock);
+      const date = offered.length === 1 ? dateOf(offered[0]) : this.#day;
+      return date && { date, loose: false };
+    }
+    /** A bare weekday matches any date on that weekday, so "keep Tuesday" works weeks ahead. */
+    #refersTo(pick, slot) {
+      if (pick.kind !== "slot" && pick.kind !== "day") return false;
+      const date = dateOf(slot);
+      const sameDay = pick.date === date || pick.loose && weekdayOf(pick.date) === weekdayOf(date);
+      return sameDay && (pick.kind === "day" || pick.clock === timeOf(slot));
+    }
+    #choose(pick) {
+      const pendingTime = this.#time;
+      this.#drop("choose");
+      switch (pick.kind) {
+        case "several":
+          return "I heard more than one time. Please give me just one.";
+        case "conflict":
+          return pick.conflict;
+        case "closed":
+          return `Appointments start between ${this.#firstAndLast(" and ")}. What time would you like?`;
+        case "between": {
+          const { slotMinutes, opens } = this.#ledger.settings;
+          const rhythm = slotMinutes === 60 && opens.endsWith("00") ? "on the hour" : `every ${slotMinutes} minutes`;
+          return `Appointments start ${rhythm}, from ${this.#firstAndLast(" to ")}. Which time would you like?`;
+        }
+        case "time":
+          this.#time = pick.clock;
+          return `${timeName(pick.clock)} on which day: ${this.#openDays()}?`;
+        case "day": {
+          if (!this.#ledger.isBookable(pick.date)) return this.#explainDay(pick.date);
+          this.#day = pick.date;
+          if (pendingTime) return this.#choose({ kind: "slot", date: pick.date, loose: false, clock: pendingTime });
+          const open = this.#openOn(pick.date);
+          if (!open.length) return `${dayName(pick.date)} is full. Which other day would you like?`;
+          this.#offers = open;
+          this.#state = "offer";
+          return this.#offerLine();
+        }
+        default:
+          return this.#proposeMove(`${pick.date}T${pick.clock}`);
+      }
+    }
+    #proposeMove(toSlot, reason = "") {
+      const { code, start, version } = this.#booking();
+      this.#drop("choose");
+      this.#day = dateOf(toSlot);
+      if (toSlot === start) return `${code} is already on ${slotName(start)}. What time would you like instead?`;
+      if (!this.#ledger.isOpen(toSlot, { except: code })) {
+        return this.#offerInstead(toSlot, toSlot <= this.#ledger.now() ? "has already passed" : "is full");
+      }
+      this.#state = "confirm";
+      this.#preview = { kind: "move", toSlot, version, interrupted: false };
+      return `${reason} I'll move ${code} from ${slotName(start)} to ${slotName(toSlot)}. Nothing changes until you say yes. Shall I move it?`.trim();
+    }
+    #proposeCancel(reason = "") {
+      const { code, start, version } = this.#booking();
+      this.#drop("confirm");
+      this.#preview = { kind: "cancel", toSlot: null, version, interrupted: false };
+      return `${reason} I'll cancel ${code} on ${slotName(start)}. This line can't undo that. Do you want me to cancel it, yes or no?`.trim();
+    }
+    #offerInstead(slot, problem) {
+      const offers = this.#ledger.alternatives(slot, { except: this.#code });
+      if (!offers.length) return `${slotName(slot)} ${problem}, and nothing else is open. Your booking has not changed.`;
+      this.#offers = offers;
+      this.#state = "offer";
+      return `${slotName(slot)} ${problem}. ${this.#offerLine()}`;
+    }
+    #offerLine() {
+      const spoken = this.#offers.slice(0, MAX_SPOKEN_OFFERS);
+      const more = this.#offers.length > spoken.length ? ", and later times too" : "";
+      return `I have ${listSlots(spoken)}${more}. ${spoken.length === 1 ? "Would you like that one?" : "Which would you like?"}`;
+    }
+    #openOn(date) {
+      const { code, start } = this.#booking();
+      return this.#ledger.openOn(date, { except: code }).filter((slot) => slot !== start);
+    }
+    #openDays() {
+      return orList(this.#ledger.settings.openDays.map((day2) => WEEKDAY_NAMES[day2]));
+    }
+    #firstAndLast(joiner) {
+      const times = this.#ledger.startTimes();
+      return [times[0], times.at(-1)].map(timeName).join(joiner);
+    }
+    #explainDay(date) {
+      if (date < this.#ledger.today()) return `${dayName(date)} has already passed. Which day would you like?`;
+      if (date > this.#ledger.lastDate()) return `I can only book up to ${dayName(this.#ledger.lastDate())}. Which day would you like?`;
+      return `I can book ${this.#openDays()}. Which day would you like?`;
+    }
+    #keep() {
+      const { code, start } = this.#booking();
+      this.#drop("choose");
+      return `Okay, nothing has changed. ${code} stays on ${slotName(start)}. Would another time suit you?`;
+    }
+    #commit() {
+      const { kind, toSlot, version } = this.#preview;
+      const code = this.#code;
+      this.#drop("done");
+      let result;
+      try {
+        result = kind === "move" ? this.#ledger.move({ code, toSlot, expectedVersion: version }) : this.#ledger.cancel({ code, expectedVersion: version });
+      } catch (error) {
+        console.error("A confirmed change could not be saved:", error.message);
+        this.#state = "choose";
+        return "I'm sorry, I couldn't save that, so nothing has changed. Please try again later or contact the business.";
+      }
+      if (result.ok) {
+        return kind === "move" ? `Done. ${code} moved from ${slotName(result.from)} to ${slotName(toSlot)}.` : `Done. ${code} on ${slotName(result.from)} is cancelled.`;
+      }
+      this.#state = "choose";
+      if (result.reason === "slot_taken") return this.#offerInstead(toSlot, "was just taken, so I changed nothing");
+      const booking2 = this.#booking();
+      if (booking2?.status !== "active") return `${code} changed while we were talking, so I did not apply your request. Please contact the business.`;
+      return `${code} changed while we were talking, so I did not apply your request. It is now on ${slotName(booking2.start)}. What time would you like?`;
+    }
+    /** Forgets the pending preview and offers, then moves to the given state. */
+    #drop(state) {
+      this.#preview = null;
+      this.#offers = [];
+      this.#time = null;
+      this.#state = state;
+    }
+  };
+
+  // local:node:crypto
+  function randomInt() {
+    throw new Error("Use a fictional booking only");
+  }
+
+  // ../src/store.js
+  var MemoryStore = class {
+    persistent = false;
+    load() {
+      return void 0;
+    }
+    save() {
+    }
+    ready() {
+      return true;
+    }
+    close() {
+    }
+  };
+
+  // ../src/ledger.js
+  var SCHEMA = 1;
+  var LOG_LIMIT = 200;
+  var BOOKING_LIMIT = 5e3;
+  var SLOT_LENGTHS = [15, 20, 30, 45, 60, 90, 120];
+  var CODE = /^K\d{4}$/;
+  var PHONE = /^\+[1-9]\d{7,14}$/;
+  var randomCode = () => `K${randomInt(1e3, 1e4)}`;
+  var LedgerError = class extends Error {
+    constructor(status, message) {
+      super(message);
+      this.status = status;
+    }
+  };
+  var refuse = (status, message) => {
+    throw new LedgerError(status, message);
+  };
+  function checkText(value, label2) {
+    const text2 = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+    if (!text2) refuse(400, `${label2} is required.`);
+    if (text2.length > 80) refuse(400, `${label2} must be 80 characters or fewer.`);
+    if (/\p{Cc}/u.test(text2)) refuse(400, `${label2} contains characters that are not allowed.`);
+    return text2;
+  }
+  function checkPhone(value) {
+    const phone = typeof value === "string" ? value.replace(/[\s().-]/g, "") : "";
+    if (!PHONE.test(phone)) refuse(400, "Phone must include the country code, such as +1 202 555 0142.");
+    return phone;
+  }
+  function checkSettings(input) {
+    const { timeZone, opens, closes, openDays } = input;
+    const slotMinutes = Number(input.slotMinutes);
+    const horizonDays = Number(input.horizonDays);
+    const days = Array.isArray(openDays) ? WEEKDAYS.filter((day2) => openDays.includes(day2)) : [];
+    if (!isTimeZone(timeZone)) refuse(400, "Time zone must be a name such as America/New_York.");
+    if (!days.length) refuse(400, "Choose at least one open day.");
+    if (!isTime(opens) || !isTime(closes)) refuse(400, "Enter opening and closing times.");
+    if (!SLOT_LENGTHS.includes(slotMinutes)) refuse(400, `Appointment length must be one of ${SLOT_LENGTHS.join(", ")} minutes.`);
+    const open = minutesOf(closes) - minutesOf(opens);
+    if (open < slotMinutes) refuse(400, "Closing time must leave room for at least one appointment.");
+    if (open > 12 * 60) refuse(400, "Opening hours can span at most 12 hours.");
+    if (!Number.isInteger(horizonDays) || horizonDays < 1 || horizonDays > 180) {
+      refuse(400, "The booking window must be between 1 and 180 days.");
+    }
+    return { name: checkText(input.name, "Business name"), timeZone, openDays: days, opens, closes, slotMinutes, horizonDays };
+  }
+  var freshState = () => ({
+    schema: SCHEMA,
+    revision: 0,
+    settings: {
+      name: "My business",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      openDays: WEEKDAYS.slice(0, 5),
+      opens: "09:00",
+      closes: "17:00",
+      slotMinutes: 60,
+      horizonDays: 28
+    },
+    bookings: [],
+    closed: [],
+    log: []
+  });
+  function checkState(state) {
+    const fail = (problem) => {
+      throw new Error(`The saved ledger is not valid (${problem}). It was left untouched.`);
+    };
+    if (state?.schema !== SCHEMA) fail("unknown schema");
+    if (!Number.isInteger(state.revision) || ![state.bookings, state.closed, state.log].every(Array.isArray)) fail("missing fields");
+    const isPeriod = (entry) => isSlot(entry?.start) && Number.isInteger(entry.minutes) && entry.minutes > 0;
+    const codes = /* @__PURE__ */ new Set();
+    for (const booking2 of state.bookings) {
+      const valid = isPeriod(booking2) && CODE.test(booking2.code) && !codes.has(booking2.code) && PHONE.test(booking2.phone) && ["active", "cancelled"].includes(booking2.status) && Number.isInteger(booking2.version) && (booking2.previousStart === null || isSlot(booking2.previousStart)) && typeof booking2.name === "string" && typeof booking2.service === "string";
+      if (!valid) fail("bad booking");
+      codes.add(booking2.code);
+    }
+    if (!state.closed.every(isPeriod)) fail("bad closed time");
+    try {
+      state.settings = checkSettings(state.settings ?? {});
+    } catch (error) {
+      fail(error.message);
+    }
+    return state;
+  }
+  var Ledger = class {
+    #state;
+    #store;
+    #now;
+    #makeCode;
+    /** Called after every saved change or rejected write. */
+    onChange = () => {
+    };
+    constructor({ store = new MemoryStore(), now = () => /* @__PURE__ */ new Date(), makeCode = randomCode } = {}) {
+      this.#store = store;
+      this.#now = now;
+      this.#makeCode = makeCode;
+      const saved = store.load();
+      this.#state = saved === void 0 ? freshState() : checkState(saved);
+    }
+    get persistent() {
+      return this.#store.persistent;
+    }
+    get settings() {
+      return structuredClone(this.#state.settings);
+    }
+    ready() {
+      return this.#store.ready();
+    }
+    close() {
+      this.#store.close();
+    }
+    now() {
+      return wallClock(this.#now(), this.#state.settings.timeZone);
+    }
+    today() {
+      return dateOf(this.now());
+    }
+    lastDate() {
+      return addDays(this.today(), this.#state.settings.horizonDays);
+    }
+    /* Reading */
+    list() {
+      return structuredClone(this.#state.bookings).sort((a, b) => a.start.localeCompare(b.start));
+    }
+    find(code) {
+      const booking2 = this.#state.bookings.find((entry) => entry.code === code);
+      return booking2 ? { ...booking2 } : null;
+    }
+    /** The only lookup the phone line uses. A wrong number and a wrong code look the same. */
+    bookingFor(code, phone) {
+      const booking2 = this.find(code);
+      return booking2 && booking2.phone === phone ? booking2 : null;
+    }
+    /** Whether this number has an upcoming appointment, which is what lets it use the line. */
+    hasCaller(phone) {
+      const now = this.now();
+      return this.#state.bookings.some((entry) => entry.phone === phone && entry.status === "active" && entry.start > now);
+    }
+    snapshot() {
+      return { settings: this.settings, now: this.now(), lastDate: this.lastDate(), bookings: this.list(), log: structuredClone(this.#state.log) };
+    }
+    /** Every start time on a normal open day. */
+    startTimes() {
+      const { opens, closes, slotMinutes } = this.#state.settings;
+      const times = [];
+      for (let at = minutesOf(opens); at + slotMinutes <= minutesOf(closes); at += slotMinutes) times.push(timeFrom(at));
+      return times;
+    }
+    isBookable(date) {
+      return this.#isOpenDay(date) && date >= this.today() && date <= this.lastDate();
+    }
+    /** `except` is the code of a booking being moved, which must not block itself. */
+    isOpen(start, { except } = {}) {
+      if (!isSlot(start) || !this.isBookable(dateOf(start)) || start <= this.now()) return false;
+      return this.#startsOn(dateOf(start)).includes(start) && !this.#taken(start, except);
+    }
+    openOn(date, { except } = {}) {
+      return this.#startsOn(date).filter((start) => this.isOpen(start, { except }));
+    }
+    /** Up to two open slots: nearest on the same day first, otherwise the first ones that are free. */
+    alternatives(slot, { except } = {}) {
+      const current = this.find(except)?.start;
+      const openOn = (date) => this.openOn(date, { except }).filter((start) => start !== current);
+      const distance = (other) => Math.abs(minutesOf(other.slice(11)) - minutesOf(slot.slice(11)));
+      const sameDay = openOn(dateOf(slot)).sort((a, b) => distance(a) - distance(b) || b.localeCompare(a)).slice(0, 2).sort();
+      if (sameDay.length) return sameDay;
+      const found = [];
+      for (let date = this.today(); date <= this.lastDate() && found.length < 2; date = addDays(date, 1)) {
+        found.push(...openOn(date));
+      }
+      return found.slice(0, 2);
+    }
+    /** What the desk shows for seven days. Off-grid entries stay visible after a change of hours. */
+    week(from) {
+      const { bookings, closed } = this.#state;
+      const [now, last] = [this.now(), this.lastDate()];
+      return Array.from({ length: 7 }, (_, index) => {
+        const date = addDays(from, index);
+        const on = (entry) => dateOf(entry.start) === date;
+        const entries = [
+          ...bookings.filter((entry) => entry.status === "active" && on(entry)).map(({ start, minutes, code }) => ({ start, minutes, code, status: "booked" })),
+          ...closed.filter(on).map(({ start, minutes }) => ({ start, minutes, status: "closed" })),
+          ...this.#startsOn(date).filter((start) => !this.#taken(start)).map((start) => ({
+            start,
+            minutes: this.#state.settings.slotMinutes,
+            status: start <= now ? "past" : date > last ? "later" : "open"
+          }))
+        ];
+        return { date, slots: entries.sort((a, b) => a.start.localeCompare(b.start)) };
+      });
+    }
+    /* Desk changes. These throw LedgerError when refused. */
+    create(input) {
+      if (this.#state.bookings.length >= BOOKING_LIMIT) refuse(409, "The book is full. Delete old bookings first.");
+      const details = this.#checkDetails(input);
+      if (!this.isOpen(input.start)) refuse(409, "That time is not available. Choose another.");
+      let code = this.#makeCode();
+      while (this.find(code)) code = this.#makeCode();
+      this.#commit("desk", "saved", `${code} booked for ${slotName(input.start)}`, (state) => {
+        state.bookings.push({
+          code,
+          ...details,
+          start: input.start,
+          minutes: state.settings.slotMinutes,
+          previousStart: null,
+          status: "active",
+          version: state.revision
+        });
+      });
+      return this.find(code);
+    }
+    update(code, input) {
+      const booking2 = this.#checkVersion(code, input.version);
+      if (booking2.status !== "active") refuse(409, "A cancelled booking cannot be edited. Create a new one instead.");
+      const details = this.#checkDetails(input);
+      const moved = input.start !== booking2.start;
+      if (moved && !this.isOpen(input.start, { except: code })) refuse(409, "That time is not available. Choose another.");
+      const text2 = moved ? `${code} moved from ${slotName(booking2.start)} to ${slotName(input.start)}` : `${code} details updated`;
+      this.#commit("desk", "saved", text2, (state) => {
+        Object.assign(entryFor(state, code), details, { version: state.revision });
+        if (moved) moveTo(state, code, input.start);
+      });
+      return this.find(code);
+    }
+    cancelAtDesk(code, { version }) {
+      const booking2 = this.#checkVersion(code, version);
+      if (booking2.status !== "active") refuse(409, "This booking is already cancelled.");
+      this.#markCancelled("desk", booking2);
+      return this.find(code);
+    }
+    /** Removes a finished booking and the customer details in it. */
+    remove(code, { version }) {
+      const booking2 = this.#checkVersion(code, version);
+      if (booking2.status === "active" && booking2.start > this.now()) refuse(409, "Cancel this booking before deleting it.");
+      this.#commit("desk", "saved", `${code} deleted`, (state) => {
+        state.bookings = state.bookings.filter((entry) => entry.code !== code);
+      });
+    }
+    setClosed(start, closed) {
+      if (!isSlot(start) || typeof closed !== "boolean") refuse(400, "Choose a time to close or reopen.");
+      if (closed && !this.isOpen(start)) refuse(409, "Only an open time can be closed.");
+      if (!closed && !this.#state.closed.some((entry) => entry.start === start)) refuse(409, "That time is not closed.");
+      const today = this.today();
+      this.#commit("desk", "saved", `${slotName(start)} ${closed ? "closed" : "reopened"}`, (state) => {
+        state.closed = state.closed.filter((entry) => entry.start !== start && dateOf(entry.start) >= today);
+        if (closed) state.closed.push({ start, minutes: state.settings.slotMinutes });
+      });
+    }
+    saveSettings(input) {
+      const settings = checkSettings(input);
+      this.#commit("desk", "saved", "Business settings updated", (state) => {
+        const previous = state.settings;
+        state.settings = settings;
+        const changed = settings.timeZone !== previous.timeZone || settings.slotMinutes !== previous.slotMinutes || settings.opens !== previous.opens || settings.closes !== previous.closes || settings.horizonDays !== previous.horizonDays || settings.openDays.join() !== previous.openDays.join();
+        if (changed) {
+          for (const booking2 of state.bookings) {
+            if (booking2.status === "active") booking2.version = state.revision;
+          }
+        }
+      });
+      return this.settings;
+    }
+    /** Fills an empty book with invented customers. 555-01xx numbers are reserved for fiction. */
+    addSample() {
+      if (this.#state.bookings.length) refuse(409, "Sample bookings can only be added to an empty book.");
+      const open = [];
+      for (let date = this.today(); date <= this.lastDate() && open.length < 12; date = addDays(date, 1)) open.push(...this.openOn(date));
+      const samples = [[1, "Sample Ada", "Tune-up"], [3, "Sample Ben", "Brake check"], [6, "Sample Cleo", "Wheel repair"], [9, "Sample Dev", "Tune-up"]];
+      samples.forEach(([index, name, service], number) => {
+        if (open[index]) this.create({ name, service, phone: `+1202555010${number + 1}`, start: open[index] });
+      });
+      if (open[4]) this.setClosed(open[4], true);
+    }
+    /* Phone-line changes. These return a reason, because the caller has to hear it. */
+    move({ code, toSlot, expectedVersion }) {
+      const problem = this.#callerProblem(code, expectedVersion);
+      if (problem) return this.#reject(problem, `${code} move rejected: the booking had changed`);
+      if (!this.isOpen(toSlot, { except: code })) {
+        return this.#reject("slot_taken", `${code} move rejected: ${slotName(toSlot)} was taken`);
+      }
+      const from = this.find(code).start;
+      this.#commit("caller", "saved", `${code} moved from ${slotName(from)} to ${slotName(toSlot)}`, (state) => {
+        moveTo(state, code, toSlot);
+      });
+      return { ok: true, from };
+    }
+    cancel({ code, expectedVersion }) {
+      const problem = this.#callerProblem(code, expectedVersion);
+      if (problem) return this.#reject(problem, `${code} cancellation rejected: the booking had changed`);
+      const booking2 = this.find(code);
+      this.#markCancelled("caller", booking2);
+      return { ok: true, from: booking2.start };
+    }
+    /* Internals */
+    #isOpenDay(date) {
+      return this.#state.settings.openDays.includes(weekdayOf(date));
+    }
+    #startsOn(date) {
+      return this.#isOpenDay(date) ? this.startTimes().map((time) => `${date}T${time}`) : [];
+    }
+    #taken(start, except) {
+      const wanted = { start, minutes: this.#state.settings.slotMinutes };
+      return this.#state.closed.some((entry) => overlaps(entry, wanted)) || this.#state.bookings.some((entry) => entry.status === "active" && entry.code !== except && overlaps(entry, wanted));
+    }
+    #checkDetails(input) {
+      return {
+        name: checkText(input.name, "Customer name"),
+        phone: checkPhone(input.phone),
+        service: checkText(input.service, "Service")
+      };
+    }
+    #checkVersion(code, version) {
+      const booking2 = this.find(code);
+      if (!booking2) refuse(404, "That booking no longer exists.");
+      if (booking2.version !== version) refuse(409, "This booking changed while you had it open. Close it and open it again.");
+      return booking2;
+    }
+    #callerProblem(code, expectedVersion) {
+      const booking2 = this.find(code);
+      const current = booking2?.status === "active" && booking2.version === expectedVersion && booking2.start > this.now();
+      return current ? null : "stale";
+    }
+    #markCancelled(by, { code, start }) {
+      this.#commit(by, "saved", `${code} cancelled, ${slotName(start)} is free`, (state) => {
+        Object.assign(entryFor(state, code), { status: "cancelled", version: state.revision });
+      });
+    }
+    #reject(reason, text2) {
+      try {
+        this.#commit("caller", "rejected", text2, () => {
+        });
+      } catch (error) {
+        console.error("A rejected change could not be logged:", error.message);
+      }
+      return { ok: false, reason };
+    }
+    /**
+     * Saves before anything becomes visible. If the disk refuses, memory keeps the old state.
+     * Versions come from one rising counter, so a preview can never match a later booking.
+     */
+    #commit(by, kind, text2, change) {
+      const next = structuredClone(this.#state);
+      next.revision += 1;
+      change(next);
+      next.log = [{ id: next.revision, at: this.#now().toISOString(), by, kind, text: text2 }, ...next.log].slice(0, LOG_LIMIT);
+      this.#store.save(next);
+      this.#state = next;
+      this.onChange();
+    }
+  };
+  var entryFor = (state, code) => state.bookings.find((entry) => entry.code === code);
+  function moveTo(state, code, start) {
+    const booking2 = entryFor(state, code);
+    Object.assign(booking2, {
+      previousStart: booking2.start,
+      start,
+      minutes: state.settings.slotMinutes,
+      version: state.revision
+    });
+  }
+
+  // local:practice-fixture
+  function practiceAppointment() {
+    const caller = "+12025550142";
+    const now = /* @__PURE__ */ new Date();
+    const ledger = new Ledger({ now: () => now, makeCode: () => "K7315" });
+    ledger.saveSettings({
+      name: "Slotline practice",
+      timeZone: "UTC",
+      openDays: WEEKDAYS,
+      opens: "14:00",
+      closes: "18:00",
+      slotMinutes: 60,
+      horizonDays: 7
+    });
+    const tomorrow = addDays(ledger.today(), 1);
+    ledger.create({ name: "Sample rider", service: "Tune-up", phone: caller, start: `${tomorrow}T14:00` });
+    ledger.setClosed(`${tomorrow}T15:00`, true);
+    return { caller, ledger, guard: new CodeGuard() };
+  }
+
+  // session.js
+  var booking = "K7315";
+  var label = (slot) => timeName(timeOf(slot));
+  var day = (slot) => dayName(dateOf(slot));
+  var Practice = class {
+    constructor() {
+      this.fixture = practiceAppointment();
+      this.turns = [];
+      this.connect(false);
+    }
+    connect(reconnected = true) {
+      const { ledger, caller, guard } = this.fixture;
+      this.line = new Dialogue(ledger, { caller, guard });
+      this.record(
+        reconnected ? "Reconnect" : "New session",
+        this.line.open({ reconnected }),
+        { event: reconnected ? "reconnect" : "start" }
+      );
+    }
+    view() {
+      const { ledger } = this.fixture;
+      const current = ledger.find(booking);
+      const { state, preview, offers = [] } = this.line.view();
+      const target = preview?.toSlot;
+      const cancelled = current.status === "cancelled";
+      let proposal = null;
+      if (target) proposal = label(target);
+      else if (preview) proposal = "Cancel";
+      return {
+        state,
+        cancelled,
+        saved: cancelled ? "Cancelled" : label(current.start),
+        date: day(current.start),
+        proposal,
+        pendingDate: target ? day(target) : null,
+        closeable: Boolean(target && ledger.isOpen(target)),
+        offers: offers.map((slot) => day(slot) + " at " + label(slot))
+      };
+    }
+    record(input, reply, { early = false, event = "turn" } = {}) {
+      this.turns.push({ input, reply, early, event, ...this.view() });
+      if (this.turns.length > 40) this.turns.shift();
+    }
+    keypad() {
+      if (this.view().state !== "identify") return;
+      let reply;
+      for (const digit of "7315") reply = this.line.press(digit);
+      this.record("Keypad · 7315", reply);
+    }
+    say(input, during = false) {
+      const text2 = input.trim().slice(0, 180);
+      if (!text2) return;
+      const early = during && Boolean(this.line.view().preview);
+      const before = this.line.view().preview;
+      if (early) this.line.interrupt();
+      const reply = this.line.hear(text2);
+      const after = this.line.view().preview;
+      const repeated = early && after && before.kind === after.kind && before.toSlot === after.toSlot;
+      this.record((early ? "Interrupt · " : "") + text2, reply, { early: Boolean(repeated) });
+    }
+    closeSlot() {
+      if (!this.view().closeable) return;
+      this.fixture.ledger.setClosed(this.line.view().preview.toSlot, true);
+      this.record(
+        "Staff closed the proposed slot",
+        "The offer is still pending. Confirm it to see the booking desk check availability again."
+      );
+    }
+  };
+
+  // ui.js
+  var el = (id) => document.getElementById(id);
+  var text = (id, value) => {
+    el(id).textContent = value;
+  };
+  var labels = { identify: "Booking code", choose: "Request", offer: "Alternatives", confirm: "Readback", done: "Result" };
+  var run;
+  function action(label2, step) {
+    const button = document.createElement("button");
+    button.textContent = label2;
+    if (!el("actions").children.length) button.className = "primary";
+    button.addEventListener("click", () => {
+      step();
+      paint(true);
+    });
+    el("actions").append(button);
+  }
+  function choices(v, last) {
+    el("actions").replaceChildren();
+    const say = (label2, words, early = false) => action(label2, () => run.say(words, early));
+    if (v.cancelled) {
+      action("Start over", reset);
+    } else if (v.state === "identify") {
+      action("Key in 7315", () => run.keypad());
+      say("Say the code", "K seven three one five.");
+    } else if (v.state === "offer") {
+      if (v.offers.length === 2) {
+        say("Earliest opening", "Give me the earliest opening.");
+        say("Latest opening", "Give me the latest opening.");
+      }
+      for (const when of v.offers) say(when, when);
+      say("Keep my booking", "No.");
+    } else if (v.state === "confirm") {
+      const changeMind = v.proposal === "4 PM" && v.closeable;
+      const early = last.early;
+      if (changeMind && !early) say("Interrupt · Make it five", "Actually, make it five PM.", true);
+      if (!early && v.closeable) say("Interrupt · Yes", "Yes.", true);
+      say("Wait, then say yes", "Yes.");
+      if (!v.closeable || early) say("Interrupt · Yes", "Yes.", true);
+      say("No, keep it", "No.");
+    } else if (v.state === "done") {
+      action("Reconnect", () => run.connect());
+      action("Start over", reset);
+    } else {
+      say("Ask for 3 PM tomorrow", "Tomorrow at three PM.");
+      say("Ask for 5 PM tomorrow", "Tomorrow at five PM.");
+      say("Cancel booking", "Cancel my booking.");
+    }
+  }
+  function explain(v, last) {
+    if (v.cancelled) return "Cancellation confirmed. Start over to restore the fictional booking.";
+    if (v.proposal) {
+      if (v.proposal !== "Cancel" && !v.closeable) return "Staff took the slot. Try confirming to test the last availability check.";
+      if (last.early) return "The interrupted offer was not saved. Wait for the full readback, then confirm or decline.";
+      if (v.proposal === "Cancel") return "A cancellation is pending. Say no to keep the appointment or confirm after the readback.";
+      return "This offer is pending. Interrupt with “yes” or wait until the full proposal has been read back.";
+    }
+    if (last.event === "reconnect") return "Reconnected. The saved appointment survived. Any unfinished proposal was dropped.";
+    if (v.state === "done") return "The saved booking is shown above. Reconnect to check it or start over to reset.";
+    if (v.state === "offer") return "Choose one of the available times. Your saved appointment stays in place until you confirm.";
+    if (v.state === "identify" && last.event !== "start") return "Enter 7315 or say the code. Start over if the desk has locked after repeated attempts.";
+    if (v.state === "identify") return "Try code 7315. Tomorrow at 3 PM is full. See what happens when you ask for it.";
+    return "Request another time or a cancellation. You can still change your mind before confirming.";
+  }
+  function history() {
+    text("count", "· " + run.turns.length);
+    const list = el("history");
+    list.replaceChildren();
+    for (const turn of run.turns) {
+      const row = document.createElement("li");
+      for (const [tag, value] of [
+        ["strong", turn.input],
+        ["p", turn.reply],
+        ["small", "Saved " + turn.saved + (turn.proposal ? " · Proposed " + turn.proposal : "")]
+      ]) {
+        const item = document.createElement(tag);
+        item.textContent = value;
+        row.append(item);
+      }
+      list.append(row);
+    }
+  }
+  function paint(focus = false) {
+    const v = run.view();
+    const last = run.turns.at(-1);
+    text("stage", labels[v.state]);
+    text("last", last.input);
+    text("reply", last.reply);
+    text("saved", v.saved);
+    el("saved").classList.toggle("long", v.cancelled);
+    text("day", v.cancelled ? "No appointment" : v.date);
+    text("proposed", v.proposal || "—");
+    text("pending", v.pendingDate || (v.proposal ? "Awaiting approval" : "No change pending"));
+    text("note", explain(v, last));
+    el("close").hidden = !v.closeable;
+    text("effect", v.closeable ? "Close the slot before saying yes to simulate someone else taking it." : "Reconnect to drop a pending offer. Start over for a fresh 2 PM booking.");
+    el("timing").hidden = !v.proposal;
+    el("interrupt").checked = false;
+    el("words").placeholder = v.state === "identify" ? "Try “K7315”" : "Use fictional details only";
+    choices(v, last);
+    history();
+    if (focus) {
+      el("reply").tabIndex = -1;
+      el("reply").focus({ preventScroll: true });
+    }
+  }
+  function send() {
+    const input = el("words");
+    if (!input.value.trim()) return;
+    run.say(input.value, el("interrupt").checked);
+    input.value = "";
+    paint();
+    input.focus();
+  }
+  function reset() {
+    run = new Practice();
+    el("words").value = "";
+  }
+  el("send").addEventListener("click", send);
+  el("words").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing && !event.repeat) send();
+  });
+  el("reconnect").addEventListener("click", () => {
+    run.connect();
+    el("words").value = "";
+    paint(true);
+  });
+  el("reset").addEventListener("click", () => {
+    reset();
+    paint(true);
+  });
+  el("close").addEventListener("click", () => {
+    run.closeSlot();
+    paint(true);
+  });
+  reset();
+  paint();
+})();
+</script>
+</body>
+</html>
