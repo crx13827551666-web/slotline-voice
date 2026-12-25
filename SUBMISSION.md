@@ -15,6 +15,10 @@ Staff manage bookings in a browser. On the business line, callers can move or ca
 
 Node.js, JavaScript, WebSockets, TwiML and Twilio ConversationRelay. The integration is designed to receive transcripts, keypad input and interruptions over WebSockets and return text for Twilio to speak. A local multinomial naive Bayes model learns from 13 pairs of synthetic English requests. When Slotline offers 4 PM and 5 PM, “Give me the earliest opening” selects 4 PM for readback. “The last one won’t work for me” prompts clarification. The model never authorizes a write. A state machine handles identity, explicit times and confirmation. Codex and Claude Code assisted with development and testing.
 
+## Interactive text test
+
+[Open the browser test](https://crx13827551666-web.github.io/slotline-voice/). No sign-in required. Follow the purple buttons to test an interrupted “yes” against a complete confirmation. Reconnect or take the proposed slot from the desk to test other outcomes. The app uses a fictional appointment and runs locally in your browser. It exercises booking logic with text input and simulated timing. It cannot place calls.
+
 ## Try the judging line
 
 The dedicated Twilio number is pending. Local tests used simulated calls. Live routing, keypad input, speech recognition, interruption and reconnection still need phone testing.

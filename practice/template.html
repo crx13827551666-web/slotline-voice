@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HASH_HERE'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Slotline · Try the booking desk</title>
+<style>
+:root{--ink:#191d3a;--quiet:#505979;--coral:#ff8467;--mint:#75ecc3;--purple:#494f99;--line:#d8dbea;--edge:18px;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:500 16px/1.49 'Avenir Next',system-ui,-apple-system,sans-serif;color:var(--ink);background:#f4f5fa;overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+header{background:var(--ink);color:white}
+header>div,main{width:min(1100px,92%);margin:auto}
+header>div,.brand,.actions,.heading,.composer,.links,.meta,.badge{display:flex;align-items:center}
+header>div,.heading,.meta{justify-content:space-between;gap:12px}
+header>div{height:64px}
+.brand{gap:11px;font-size:27px;font-weight:850;letter-spacing:-1.2px}
+svg{width:38px;height:34px;flex-shrink:0}
+.kicker,.label,small,.tag{font:700 12px/1.42 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.kicker{color:var(--mint)}
+.label,small{color:var(--quiet)}
+main{padding:30px 0 40px}
+h1{font-size:clamp(34px,4.5vw,54px);line-height:1.1;letter-spacing:-.055em;font-weight:830}
+h1 span{color:var(--purple)}
+h2{font-size:19px;letter-spacing:-.45px}
+.lead{color:var(--quiet);margin:8px 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(305px,1fr);gap:20px;align-items:start}
+.panel{border-radius:var(--edge);border:1px solid var(--line);background:white;box-shadow:0 5px 10px #191d3a05;min-width:0}
+.dialogue{padding:24px}
+.heading{margin-bottom:16px}
+.badge{gap:9px}
+.badge:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral)}
+.tag{color:#454c94;background:#eef0fd;padding:5px 10px;border-radius:6px;white-space:nowrap;font-size:11px}
+.speech{background:#f4f5fb;border-radius:12px;padding:18px 20px;border-left:4px solid #777eca}
+#last{font-size:14px;font-weight:650;color:#50577e;margin-bottom:8px}
+#reply{font-size:clamp(17px,1.65vw,20px);font-weight:600;line-height:1.4;letter-spacing:-.3px}
+button,input{font:inherit;color:inherit}
+button,input[type=text]{border:1px solid #bfc5db;background:white;border-radius:10px;min-height:44px}
+button{cursor:pointer;padding:10px 15px;font-size:15px;font-weight:710;line-height:1.28}
+button:hover{background:#f3f4fa;border-color:#858db9}
+button:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8b74e6;outline-offset:3px}
+.manage button{font-size:14px;padding:8px 12px}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover{background:#373d6e}
+button.primary:after{margin-left:12px;content:"→";color:var(--mint);font-weight:800}
+#actions .primary{background:#494f99;border-color:#494f99}
+#actions .primary:hover{background:#33396e}
+.actions{gap:8px;flex-wrap:wrap}
+#actions{margin-top:10px}
+.prompt{margin-top:20px}
+.form{border-top:1px solid var(--line);padding-top:16px;margin-top:19px}
+.composer{gap:8px;margin-top:8px}
+input[type=text]{flex:1;min-width:0;background:#fafbff;padding:8px 12px;font-size:16px}
+input::placeholder{color:#656e8e}
+.timing{display:flex;align-items:center;gap:5px;font-size:14px;padding-top:9px}
+.timing input{width:18px;height:18px;accent-color:var(--purple)}
+[hidden]{display:none!important}
+aside{display:grid;gap:14px;min-width:0}
+.ticket{overflow:hidden;border:none;background:var(--ink);color:white}
+.ticket .label{color:#c1c6df}
+.meta{border-bottom:1px dashed #555b7a;padding:18px 22px;position:relative}
+.meta:before,.meta:after{content:"";position:absolute;bottom:-7px;width:14px;height:14px;border-radius:50%;background:#f4f5fa}
+.meta:before{left:-7px}.meta:after{right:-7px}
+.meta strong{font:700 16px var(--mono);letter-spacing:1px}
+.slots{display:grid;grid-template-columns:1fr 1fr;padding:20px 22px 17px;gap:12px}
+.slots>div+div{border-left:1px solid #505674;padding-left:20px}
+.slots b{display:block;font-size:clamp(26px,2.8vw,36px);line-height:1.25;letter-spacing:-1.4px;margin:6px 0 3px}
+#saved{color:var(--mint)}
+#proposed{color:var(--coral)}
+.slots .long{font-size:23px}
+.slots p{font-size:13px;line-height:1.4;color:#e2e6ff}
+#note{font-size:15px;line-height:1.47;color:#f3f4ff;border-top:1px solid #414765;padding:15px 22px;background:#262b50}
+.manage{padding:16px 19px}
+.manage .actions{margin-top:10px}
+.manage p,.fineprint,summary,.links{font-size:14px;color:var(--quiet)}
+.manage p{margin-top:10px}
+details{margin-top:18px;padding:16px 20px}
+summary{font-weight:700;cursor:pointer;color:var(--ink);font-size:16px}
+ol{padding-left:23px;margin:10px 0 0}
+li{border-top:1px solid var(--line);padding:11px 0}
+li p{padding-top:4px}li small{display:block;padding-top:6px;color:#3e477e}
+footer{margin-top:20px}
+.links{gap:8px 20px;flex-wrap:wrap;margin-top:8px}
+a{color:#3d4786;text-underline-offset:3px}
+noscript{display:block;color:#912d29;margin-bottom:20px}
+@media(max-width:800px){
+main{padding-top:21px}
+.layout{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+aside{display:contents}
+.ticket{order:-1}
+.meta{padding:11px 17px}
+.slots{padding:12px 17px}
+.slots b{font-size:27px;margin:1px 0}
+.slots p{font-size:12px}
+#note{font-size:14px;padding:11px 17px}
+.dialogue{padding:17px}
+.heading{margin-bottom:10px}
+.speech{padding:13px 15px}
+.lead{font-size:15px;margin-bottom:16px}
+.prompt{margin-top:14px}
+header>div{height:55px}.brand{font-size:23px;gap:7px}
+.kicker{font-size:11px;letter-spacing:.7px}
+.manage{padding:15px 17px}
+.form{margin-top:14px;padding-top:13px}
+}
+@media(max-width:440px){
+main,header>div{width:93%}
+h1{font-size:clamp(27px,7.5vw,33px)}
+.kicker{font-size:10px;letter-spacing:.4px}
+.slots>div+div{padding-left:12px}
+.slots .long{font-size:21px}
+.tag{font-size:10px;letter-spacing:.4px}
+button{padding:9px 11px;font-size:14px}
+#actions button.primary{flex-basis:100%}
+#actions button:not(.primary){flex:1}
+.actions{gap:7px}
+h2{font-size:17px}
+#last{font-size:13px;margin-bottom:5px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand"><svg viewBox="0 0 39 34" aria-hidden="true"><g stroke="#ff8467" stroke-width="4" stroke-linecap="round"><path d="M3 14v6M9 8v18M15 3v28M21 10v14"/><path d="M27 6v22M33 14v6" stroke="#75ecc3"/></g></svg>Slotline</div>
+  <span class="kicker">Text test · No calls placed</span>
+</div></header>
+<main>
+  <h1>When does <span>“yes”</span> count?</h1>
+  <p class="lead">Move a fictional bike tune-up. Follow the purple buttons or type your own replies in English.</p>
+  <noscript>Enable JavaScript to use the local booking desk. The video is also linked below.</noscript>
+  <div class="layout">
+    <section class="panel dialogue" aria-label="Practice dialogue">
+      <div class="heading"><h2 class="badge">Booking desk</h2><span id="stage" class="tag">Start</span></div>
+      <div class="speech" aria-live="polite" aria-atomic="true">
+        <p id="last"></p><p id="reply"></p>
+      </div>
+      <div class="prompt"><p class="label">Your turn</p><div id="actions" class="actions"></div></div>
+      <div class="form">
+        <label for="words" class="label">Your own reply</label>
+        <div class="composer"><input id="words" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="180" placeholder="Use fictional details only"><button class="primary" id="send">Send</button></div>
+        <label id="timing" class="timing" hidden><input type="checkbox" id="interrupt">Send during the readback</label>
+      </div>
+    </section>
+    <aside>
+      <section class="ticket panel" aria-label="Appointment" aria-live="polite" aria-atomic="true">
+        <div class="meta"><strong>K7315</strong><span class="label">Bike tune-up · UTC</span></div>
+        <div class="slots">
+          <div><span class="label">Saved</span><b id="saved">—</b><p id="day"></p></div>
+          <div><span class="label">Proposed</span><b id="proposed">—</b><p id="pending"></p></div>
+        </div>
+        <p id="note"></p>
+      </section>
+      <section class="panel manage">
+        <h2>Test another outcome</h2>
+        <div class="actions"><button id="reconnect">Reconnect</button><button id="reset">Start over</button><button id="close" hidden>Close proposed slot</button></div>
+        <p id="effect">Reconnect to drop a pending offer. Start over for a fresh 2 PM booking.</p>
+      </section>
+    </aside>
+  </div>
+  <details class="panel"><summary>Conversation history <span id="count"></span></summary><ol id="history"></ol></details>
+  <footer>
+    <p class="fineprint">This browser runs Slotline’s dialogue and booking logic in memory. Buttons simulate timing. No microphone, voice service or account is used. Reload to clear your session.</p>
+    <nav class="links" aria-label="Other demos">
+      <a href="Slotline-Protocol-Demo.mp4">Watch the local demo · 1:07</a>
+      <a href="Slotline-Protocol-Demo.en.srt" download>English captions</a>
+      <a href="Slotline-Replay.html">Nine-step replay</a>
+      <a href="https://github.com/crx13827551666-web/slotline-voice">Source code</a>
+    </nav>
+  </footer>
+</main>
+<script>SCRIPT_HERE</script>
+</body>
+</html>

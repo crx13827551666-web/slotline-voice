@@ -8,6 +8,22 @@ The phone side is built for Twilio ConversationRelay. **It has not yet been run 
 
 Follow a signed local replay from the first interruption to a confirmed move and a reconnect. The messages are synthetic. No phone call was placed. The video includes AI-generated narration.
 
+## Try the browser test
+
+[Try a fictional appointment](https://crx13827551666-web.github.io/slotline-voice/). Follow the purple buttons, or type your own reply in English. Use **7315**, ask for 3 PM tomorrow, take the earliest opening, change your mind to 5 PM, then interrupt with “yes.” The booking stays at 2 PM. Choose **Wait, then say yes** to move it. Try **Close proposed slot** before confirming to exercise the final availability check.
+
+The browser runs the same dialogue, preference classifier, in-memory ledger and fictional fixture used by the server. Buttons supply the timing of interruptions. It uses no account or microphone and does not place a call. Refresh to erase your inputs.
+
+To rebuild this optional test page from the repository root, use Node.js 24 and run the commands below. Only this build step needs esbuild. The booking server has no new dependency.
+
+```sh
+npm ci --prefix practice --ignore-scripts --no-audit --no-fund
+node practice/check.mjs
+node practice/build.mjs Slotline-Test.html
+```
+
+Open the resulting HTML file directly. To use its optional video and caption links offline, copy the two files in `demo/` beside the HTML file. The replay already lives at the repository root.
+
 ## Run it
 
 For a two-minute walkthrough, download this repository and open [Slotline-Replay.html](Slotline-Replay.html) locally. Choose **Play** or step through scenes 6 and 7. The first “yes” interrupts the proposal. Only the second “yes” moves the appointment. The walkthrough shows a recorded synthetic run with a fixed date.
