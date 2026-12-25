@@ -1,0 +1,58 @@
+1
+00:00:00,250 --> 00:00:04,650
+Can a caller say yes twice and change an appointment just once?
+
+2
+00:00:05,050 --> 00:00:09,880
+Here's Slotline. Staff manage their calendar
+while callers can ask for a different time.
+
+3
+00:00:10,320 --> 00:00:15,720
+This is a local replay of signed test
+messages. No phone call was placed.
+
+4
+00:00:16,130 --> 00:00:21,480
+A practice booking starts at two.
+The caller asks for three, but it's full.
+
+5
+00:00:21,880 --> 00:00:26,160
+Slotline offers four or five. The caller rules out the last one.
+
+6
+00:00:26,540 --> 00:00:31,840
+The line asks again. The earliest opening
+means four, so it starts reading that back.
+
+7
+00:00:32,240 --> 00:00:36,450
+The caller cuts in. “Actually, make it five.”
+
+8
+00:00:36,850 --> 00:00:41,150
+Then comes a yes, right in the middle of the new proposal.
+
+9
+00:00:41,620 --> 00:00:46,780
+Watch the booking. Still two. Slotline
+repeats the whole change and waits.
+
+10
+00:00:47,150 --> 00:00:51,340
+Now the caller confirms. The booking moves to five.
+
+11
+00:00:51,750 --> 00:00:56,180
+Reconnect the same session, and the change is still there.
+
+12
+00:00:56,600 --> 00:01:01,280
+Start a separate practice call,
+and it gets its own two o'clock booking.
+
+13
+00:01:01,700 --> 00:01:06,460
+The protocol replay passed. Voice recognition
+and live phone timing still need testing.

@@ -4,6 +4,10 @@ Slotline is an appointment desk and a rescheduling hotline for one business. Sta
 
 The phone side is built for Twilio ConversationRelay. **It has not yet been run against Twilio.** You can test the same protocol on your computer by typing the caller's words. When exactly two slots are offered, a small local classifier interprets preferences such as “the earliest opening.” A state machine controls the readback and the write. The classifier cannot confirm a change, cancel a booking or contact an external service.
 
+[Watch the local demo, 1 min 07 s (MP4)](https://raw.githubusercontent.com/crx13827551666-web/slotline-voice/main/demo/Slotline-Protocol-Demo.mp4) · [English captions (SRT)](https://raw.githubusercontent.com/crx13827551666-web/slotline-voice/main/demo/Slotline-Protocol-Demo.en.srt)
+
+Follow a signed local replay from the first interruption to a confirmed move and a reconnect. The messages are synthetic. No phone call was placed. The video includes AI-generated narration.
+
 ## Run it
 
 For a two-minute walkthrough, download this repository and open [Slotline-Replay.html](Slotline-Replay.html) locally. Choose **Play** or step through scenes 6 and 7. The first “yes” interrupts the proposal. Only the second “yes” moves the appointment. The walkthrough shows a recorded synthetic run with a fixed date.
